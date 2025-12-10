@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>editrule</title>
+    <link rel="stylesheet" href="https://cdn.bootcss.com/element-ui/2.11.1/theme-chalk/index.css">
+    <style>
+        .el-row {
+            margin-bottom: 20px;
+        &:last-child {
+             margin-bottom: 0;
+         }
+        }
+        .el-col {
+            border-radius: 4px;
+        }
+        .bg-purple-dark {
+            background: #99a9bf;
+        }
+        .bg-purple {
+            background: #d3dce6;
+        }
+        .bg-purple-light {
+            background: #e5e9f2;
+        }
+        .grid-content {
+            border-radius: 4px;
+            min-height: 36px;
+        }
+        .row-bg {
+            padding: 10px 0;
+            background-color: #f9fafc;
+        }
+        .content{
+            display:flex;
+            height:100%;
+        }
+        .left{
+            flex:1;
+        }
+        .right{
+            flex:1;
+        }
+        .el-form-item__label{
+            color: darkred;
+        }
+        .rerule-color{
+            color: blue;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <el-container>
+        <el-header>
+            <el-row>
+                <el-col :span="12">
+
+                    <el-button @click="drawer = true" type="info" style="margin-left: 16px;">
+                        打开帮助
+                    </el-button>
+                    <el-button :disabled="btn.getRuleListDisabled" type="primary"  @click="getRuleList">${btn.getRuleListName}</el-button>
+                </el-col>
+                <el-col :span="12">
+                    <template>
+                        <el-form :inline="true"  label-width="120px">
+                            <el-form-item label="规则列表">
+                                <el-select v-model="rulename" placeholder="请选择">
+                                        <el-option
+                                                v-for="item in ruleList"
+                                                :key="item.value"
+                                                :label="item.label"
+                                                :value="item.value">
+                                        </el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item>
+                                <el-button :disabled="btn.getRuleDisabled" type="primary" @click="getRule">载入规则</el-button>
+                            </el-form-item>
+                        </el-form>
+                    </template>
+                </el-col>
+            </el-row>
+
+        </el-header>
+        <el-main>
+
+                    <el-form ref="ruleForm" :model="ruleForm" label-width="120px">
+                        <el-row>
+                            <el-col :span="6">
+                                <el-form-item label="规则名称"  prop="Id">
+                                    <el-input v-model="ruleForm.Id"></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="6">
+                                <el-form-item label="Model" prop="Model">
+                                    <el-radio-group v-model="ruleForm.Model">
+                                        <el-radio :label=1></el-radio>
+                                        <el-radio :label=2></el-radio>
+                                        <el-radio :label=3></el-radio>
+                                    </el-radio-group>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="6">
+                                <el-form-item label="SSL">
+                                    <el-switch v-model="ruleForm.SSL"></el-switch>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="6">
+                                <el-form-item label="Model" prop="Encrypt">
+                                    <el-radio-group v-model="ruleForm.Encrypt">
+                                        <el-radio label="gbk"></el-radio>
+                                        <el-radio label="utf-8"></el-radio>
+                                    </el-radio-group>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-form-item label="根Url">
+                            <el-input type="text" v-model="ruleForm.RootUrl"></el-input>
+                        </el-form-item>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="列表Url">
+                                    <el-input type="textarea" v-model="ruleIndexesUrl" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="获取ID">
+                                    <el-input type="textarea" v-model="ruleForm.IndexesId" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="ID集合">
+                                    <el-input type="textarea" v-model="ruleForm.IdSets"></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="Id抓取间隔">
+                                    <el-input type="text" v-model="ruleForm.IdLoopSleep"></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="信息页URL">
+                                    <el-input type="text" v-model="ruleForm.BookInfoUrl"></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="信息页抓取间隔">
+                                    <el-input type="text" v-model="ruleForm.BookInfoSleep"></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="BookName">
+                                    <el-input type="textarea" v-model="ruleForm.Name" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="Name替换"  class="rerule-color">
+                                    <el-input type="textarea" v-model="ruleForm.ReName" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="BookAuthor">
+                                    <el-input type="textarea" v-model="ruleForm.Author" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="Author替换">
+                                    <el-input type="textarea" v-model="ruleForm.ReAuthor" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="BookIntro">
+                                    <el-input type="textarea" v-model="ruleForm.Intro" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="Intro替换">
+                                    <el-input type="textarea" v-model="ruleForm.ReIntro" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="BookImg">
+                                    <el-input type="textarea" v-model="ruleForm.Img"autosize> </el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="Img替换">
+                                 <el-input type="textarea" v-model="ruleForm.ReImg" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="DefaultImgName">
+                                    <el-input type="textarea" v-model="ruleForm.DefaultImg" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="BookClass">
+                                    <el-input type="textarea" v-model="ruleForm.Class" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="Class替换">
+                                    <el-input type="textarea" v-model="ruleForm.ReClass" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="章节列表Url">
+                                    <el-input type="text" v-model="ruleForm.BookChapterListUrl"></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="章节抓取间隔">
+                                    <el-input type="text" v-model="ruleForm.BookChapterListSleep"></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="章节区间">
+                                    <el-input type="textarea" v-model="ruleForm.BookChapterListBlock" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="区间替换">
+                                    <el-input type="textarea" v-model="ruleForm.ReBookChapterListBlock" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="章节名获取">
+                                    <el-input type="textarea" v-model="ruleForm.BookChapterName" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="章节名替换">
+                                    <el-input type="textarea" v-model="ruleForm.ReBookChapterName" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="章节ID获取">
+                                    <el-input type="textarea" v-model="ruleForm.BookChapterId" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="章节ID替换">
+                                    <el-input type="textarea" v-model="ruleForm.ReBookChapterId" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-row>
+                                <el-col :span="12">
+                                    <el-form-item label="章节Url">
+                                        <el-input type="text" v-model="ruleForm.BookChapterUrl"></el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="12">
+                                    <el-form-item label="内容抓取间隔">
+                                        <el-input type="text" v-model="ruleForm.BookInfoSleep"></el-input>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="内容">
+                                    <el-input type="textarea" v-model="ruleForm.BookChapterContent" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="内容替换">
+                                    <el-input type="textarea" v-model="ruleForm.ReBookChapterContent" autosize></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row>
+                            <el-col :span="12">
+                                <el-form-item label="启用">
+                                    <el-switch v-model="ruleForm.IsOn"></el-switch>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="12">
+                                <el-form-item label="对比最后N章"  prop="name">
+                                    <el-input v-model="ruleForm.ContrastLastChapter"></el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-form-item>
+                            <el-button @click="makeRule">整理规则</el-button>
+                            <el-button type="primary" @click="postRule">进行测试</el-button>
+                            <el-button type="primary" @click="saveRule">save</el-button>
+                        </el-form-item>
+
+                    </el-form>
+            <el-drawer
+                    title="帮助"
+                    :visible.sync="drawer"
+                    :direction="direction"
+                    :before-close="helpDrawerClose">
+                    <el-tag>{BookId_DividedBy1000} BookId除以1000</el-tag>
+                    <el-tag>{BookId} 书籍Id</el-tag>
+                    <el-tag>{ChapterId} 章节ID</el-tag>
+                    <el-tag>{分割}</el-tag> 替换规则分隔符
+                    <el-tag>{替换}</el-tag> 替换规则替换符=>后跟需要替换的内容
+
+            </el-drawer>
+        </el-main>
+
+        <el-main style="text-align: right; font-size: 12px;height: 700px;overflow: scroll;overflow-y: hidden;">
+            <iframe  style="width:100%; height:100%; border: 0;" src="ruletest"></iframe>
+        </el-main>
+    </el-container>
+</div>
+</body>
+<script src="https://cdn.bootcss.com/vue/2.6.10/vue.js"></script>
+<!-- import JavaScript /admin/ruletest/-->
+
+<script src="https://cdn.bootcss.com/element-ui/2.12.0/index.js"></script>
+{{/*<script src="//unpkg.com/@form-create/element-ui/dist/form-create.min.js"></script>*/}}
+<script src="https://cdn.bootcss.com/axios/0.19.0-beta.1/axios.min.js"></script>
+<script src="https://cdn.bootcss.com/qs/6.8.0/qs.min.js"></script>
+<script>
+    new Vue({
+        el: '#app',
+        delimiters: ['${', '}'],
+        data() {
+            return {
+                ruletest:"{{.MyPath}}/ruletest",
+                ruleForm: {
+                    Id:'',
+                    Model:0,
+                    SSL: false,
+                    IsOn: false,
+                    Encrypt:'',
+                    RootUrl:'',
+                    IndexesUrl:[],
+                    IndexesId:'',
+                    IdSets:'',
+                    IdLoopSleep:0,
+                    BookInfoUrl :'',
+                    BookInfoSleep:0,
+                    Name:'',
+                    ReName:'',
+                    Author:'',
+                    ReAuthor:'',
+                    Intro:'',
+                    ReIntro:'',
+                    Class:'',
+                    ReClass:'',
+                    Img:'',
+                    ReImg:'',
+                    DefaultImg:'',
+                    BookChapterListUrl:'',
+                    BookChapterListSleep:0,
+                    BookChapterListBlock:'',
+                    ReBookChapterListBlock:'',
+                    BookChapterId:'',
+                    ReBookChapterId:'',
+                    BookChapterName:'',
+                    ReBookChapterName:'',
+                    ContrastLastChapter:5,
+                    BookChapterUrl:'',
+                    BookChapterSleep:0,
+                    BookChapterContent:'',
+                    ReBookChapterContent:'',
+                } ,
+                ruleIndexesUrl:"",
+                ruleList: [],
+                rulename: '',
+                btn:{
+                    getRuleListName:"载入规则",
+                    getRuleListDisabled:false,
+                    getRuleDisabled:true
+                },
+                dialogArr : [],
+                drawer: false,
+                direction: 'btt',
+            }
+        },
+        mounted() {
+            var Token = localStorage.getItem("token");
+            axios.defaults.headers.common['Authorization'] = "bears " + Token;
+        },
+        methods: {
+            open() {
+                this.$alert('这是一段内容', '标题名称', {
+                    confirmButtonText: '确定',
+                    callback: action => {
+                        this.$message({
+                            type: 'info',
+                            message: `action: ${ action }`
+                        });
+                    }
+                });
+            },
+            onSubmit(ruleForm) {
+                console.log('submit!');
+                console.log(this.ruleForm);
+            },
+            makeRule(){
+                this.ruleForm.IndexesUrl=this.ruleIndexesUrl.split(",")
+            },
+            postRule(){
+                if(!isEmpty(this.ruleForm.Id)){
+                    axios({
+                        method: 'post',
+                        url: '{{.MyPath}}/editrule/uploadrule',
+                        data: JSON.stringify(this.ruleForm)
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status > 0) {
+                            //this.ruleForm = response.data.Data
+                            //this.ruleForm.Model = response.data.Data.Model +""
+                            this.msgdialog(response.data.Info,'消息')
+                        } else {
+                            this.msgError(response.data.Info);
+                        }
+                    }).catch((error) => {
+                        console.log(error);
+                        this.msgError(error);
+                    })
+                }
+            },
+            saveRule(){
+                if(!isEmpty(this.ruleForm.Id)){
+                    axios({
+                        method: 'post',
+                        url: '{{.MyPath}}/editrule/saverule',
+                        data: JSON.stringify(this.ruleForm)
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status > 0) {
+                            // this.ruleForm = response.data.Data
+                            // this.ruleForm.Model = response.data.Data.Model +""
+                            this.msgdialog(response.data.Info,'消息')
+                        } else {
+                            this.msgError(response.data.Info);
+                        }
+                    }).catch((error) => {
+                        console.log(error);
+                        this.msgError(error);
+                    })
+                }
+            },
+            getRule(){
+                console.log(this.ruleList,this.rulename)
+                if (!isEmpty(this.rulename)){
+                    axios({
+                        method: 'post',
+                        url: '{{.MyPath}}/editrule/ruledata',
+                        data: Qs.stringify({rulename:this.rulename})
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status > 0) {
+                            this.ruleForm = response.data.Data
+                            //this.ruleForm.Model = response.data.Data.Model +""
+                            this.ruleIndexesUrl=this.ruleForm.IndexesUrl.join(",")
+                            this.msgdialog(response.data.Info,'消息')
+                        } else {
+                            this.msgError(response.data.Info);
+                        }
+                    }).catch((error) => {
+                        console.log(error);
+                        this.msgError(error);
+                    })
+                }else{
+                    this.msgError("非法规则名")
+                }
+
+            },
+            getRuleList(){
+                axios({
+                    method: 'post',
+                    url: '{{.MyPath}}/editrule/rulelist',
+                    //data: Qs.stringify(this.ruleForm)
+                }).then((response) => { //这里使用了ES6的语法
+                    //请求成功返回的数据
+                    if (response.data.Status > 0) {
+                        //window.location.href = response.data.Url;
+                        this.ruleList = []
+                        response.data.Data.forEach(item=>{
+                            this.ruleList.push({value:item,label:item})
+                            //执行代码
+                        })
+                        this.btn.getRuleDisabled = false;
+                        this.msgSuccess(response.data.Info)
+                    } else {
+                        this.btn.getRuleDisabled = true;
+                        this.msgError(response.data.Info);
+                    }
+
+                }).catch((error) => {
+                    this.btn.getRuleDisabled = true;
+                    console.log(error);
+                    this.msgError(error);
+                })
+            },
+            helpDrawerClose(done) {
+                this.$confirm('确认关闭？')
+                    .then(_ => {
+                        done();
+                    })
+                    .catch(_ => {});
+            },
+            msgdialog(message,title) {
+                this.dialogArr.push(this.$notify.info({
+                    title: title,
+                    message: message,
+                    duration: 0
+                }));
+            },
+            msgSuccess(message) {
+                this.$message({
+                    message: message,
+                    type: 'success'
+                });
+            },
+            msgError(message) {
+                this.$message.error(message);
+            },
+        }
+    })
+
+
+
+    function isEmpty(obj){
+        if(typeof obj == "undefined" || obj == null || obj == ""){
+            return true;
+        }else{
+            return false;
+        }
+    }
+</script>
+</html>
+
+
+
+

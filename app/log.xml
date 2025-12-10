@@ -1,0 +1,14 @@
+<seelog type="asynctimer" asyncinterval="1000000">
+    <outputs formatid="main">
+	<console/>
+        <filter levels="error">
+            <rollingfile type="date" filename="log/err" datepattern="20060102" maxrolls="30" namemode="postfix"/>
+        </filter>
+        <filter levels="debug,info,warn,error">
+            <rollingfile type="size" filename="log/all" maxsize="102400" maxrolls="5"/>
+        </filter>
+    </outputs>
+    <formats>
+        <format id="main" format="%Date/%Time [%LEV] %Msg%n"/>
+    </formats>
+</seelog>

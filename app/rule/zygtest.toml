@@ -1,0 +1,33 @@
+##############
+# 可用变量
+# {BookId_DividedBy1000} BookId除以1000
+# {BookId} 书籍Id
+# {ChapterId} 章节ID
+##############
+Id = "ziyouge"
+Model = 1
+SSL = true
+Encrypt = "utf-8"
+IndexesUrl = ["http://www.ziyouge.com/list1","http://www.ziyouge.com/list/0/2"]
+IndexesId = "<div class=\"am-list-info-right\">\\s*<a href=\"/book/(\\d*)\">"
+IdSets = ""
+BookInfoUrl = "http://www.ziyouge.com/book/{BookId}"
+Name = "<h2>(.+?)</h2>"
+ReName = "不种田{替换}就爱种田{分割}！{替换}#############"
+Author = "<span>作者：</span><span>(.+?)</span>"
+ReAuthor = ""
+Intro = "(?ms)<span class=\"am-book-info-intro\">(.+?)</span>"
+ReIntro = ""
+Class = "(?m)<span>所属分类：</span><span><a href=\"/list/\\d*\">(.+?)</a></span>"
+ReClass = ""
+Img = "(?m)<img src=\"(.+?)\" class=\"am-img-thumbnail am-radius\""
+ReImg = ""
+DefaultImg = ""
+BookChapterListUrl = "http://www.ziyouge.com/book/{BookId}"
+BookChapterListBlock = "(?ms)<h3 class=\"am-panel-title am-text-center\">章节目录</h3>(.+?)</ul>"
+ReBookChapterListBlock = ""
+BookChapterId = "(?m)<li class=\"am-u-lg-4\"><a href=\"/read/\\d+?/(.+?)\">.+?</a></li>"
+ReBookChapterId = ""
+BookChapterName = "(?m)<li class=\"am-u-lg-4\"><a href=\"/read/\\d+?/.+?\">(.+?)</a></li>"
+ReBookChapterName = ""
+ContrastLastChapter = 5

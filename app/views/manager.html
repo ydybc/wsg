@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<title>manager</title>
+		<link rel="stylesheet" href="https://cdn.bootcss.com/element-ui/2.11.1/theme-chalk/index.css">
+
+		<style type="text/css">
+			body {
+				margin: 0px;
+			}
+
+			html,
+			body {
+				height: 100%;
+			}
+
+			#app {
+				width: 100%;
+				height: 100%;
+			}
+
+			.el-header-el-col {
+				border-radius: 4px;
+				margin-top: 6px;
+			}
+
+			.el-header-el-col>.el-header-weizi {
+				color: papayawhip;
+				padding: 10px 0;
+			}
+			.el-header-div-padding {
+				padding: 5px 0;
+				border-radius: 4px;
+				min-height: 20px;
+			}
+			.el-menu{
+				border-right: none;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="app">
+			<el-container style="min-height:600px;height: 100%;">
+				<el-aside width="200px" class="left">
+					<el-menu :default-active="1" class="el-menu-vertical-demo" @open="handleOpen" @close="handleClose" background-color="#545c64"
+							 text-color="#fff" active-text-color="#ffd04b" style="height:100%;">
+						<el-menu-item index="1" @click="open(aboutMeUrl)"><i class="el-icon-service"></i>关于我</el-menu-item>
+						<el-submenu :index="firstMenu.id" v-for="firstMenu in menus" :key="firstMenu.id">
+							<template slot="title"><i :class="firstMenu.iconClass"></i>${ firstMenu.name }</template>
+							<el-menu-item-group v-for="secondMenu in firstMenu.children" :key="secondMenu.id">
+								<template slot="title">${ secondMenu.name }</template>
+								<el-menu-item v-for="thirdMenu in secondMenu.children" :index="thirdMenu.id"
+											  :key="thirdMenu.id" @click="iframeUrlopen(thirdMenu.url)">${ thirdMenu.name }
+								</el-menu-item>
+							</el-menu-item-group>
+						</el-submenu>
+				</el-aside>
+				<el-container>
+					<el-header style="background-color: rgb(84, 92, 100);height: 56px;">
+						<el-row :gutter="10"  type="flex" justify="space-between">
+							<el-col :span="8" class="el-header-el-col">
+								<div class="el-header-weizi">Gwz后台管理系统</div>
+							</el-col>
+							<el-col :span="9" class="el-header-el-col">
+								<div class="el-header-div-padding">
+									<span style="color: wheat;">
+										爬虫:
+									</span>
+									<el-switch v-model="spider.On" :disabled="spider.SwitchStatus" @click.native="postSpider2Switch()"></el-switch>
+									<el-tag :type="spider.TagType" >爬虫状态:${spider.TagValue}</el-tag>
+									<el-button type="info" size="small" @click="postSpider2Status()" plain>检测状态</el-button>
+									<el-badge :value="3" class="item">
+										<el-button size="small">回复</el-button>
+									</el-badge>
+								</div>
+							</el-col>
+							<el-col :span="5" class="el-header-el-col">
+								<el-button type="primary">主要按钮</el-button>
+	
+								<el-button type="primary">主要按钮</el-button>
+							</el-col>
+							<el-col :span="2" class="el-header-el-col">
+								
+								<el-dropdown @command="handleCommand">
+									<el-button type="primary">
+										更多<i class="el-icon-arrow-down el-icon--right"></i>
+									</el-button>
+									<el-dropdown-menu slot="dropdown">
+										<el-dropdown-item command="a">退出登录</el-dropdown-item>
+										<el-dropdown-item command="b">跳转主站</el-dropdown-item>
+										<el-dropdown-item command="c">不知道还有啥</el-dropdown-item>
+										<el-dropdown-item command="d" disabled>不知道还有啥</el-dropdown-item>
+										<el-dropdown-item command="e" divided>不知道还有啥</el-dropdown-item>
+									</el-dropdown-menu>
+								</el-dropdown>
+
+							</el-col>
+						</el-row>
+					</el-header>
+					<el-main style="text-align: right; font-size: 12px">
+						<iframe style="width:100%; height:100%; border: 0;" :src="iframeUrl"></iframe>
+					</el-main>
+				</el-container>
+			</el-container>
+		</div>
+	</body>
+	<!-- import Vue before Element -->
+	<script src="https://cdn.bootcss.com/vue/2.6.10/vue.min.js"></script>
+	<!-- import JavaScript -->
+
+	<script src="https://cdn.bootcss.com/element-ui/2.12.0/index.js"></script>
+	<script src="https://cdn.bootcss.com/axios/0.19.0-beta.1/axios.min.js"></script>
+	<script src="https://cdn.bootcss.com/qs/6.8.0/qs.min.js"></script>
+	<script>
+		new Vue({
+			el: '#app',
+			delimiters: ['${', '}'],
+			data() {
+				return {
+					spider:{
+						On:false,
+						TagType:'danger',
+						TagValue:'已停止',
+						SwitchStatus:false,
+					},
+					spiderOn:false,
+					spiderOnTagtype:'danger',
+					spiderOnTagvalue:'已停止',
+					spiderOnSwitchstatus:false,
+					activeIndex: '1',
+					activeIndex2: '1',
+					aboutMeUrl: "about",
+					iframeUrl: "about",
+					menus: [
+						{
+							name: "网站管理",
+							id: "webmanage",
+							iconClass: "el-icon-time",
+							children: [
+								{
+									name: "日常管理",
+									id: "webmanageindex",
+									children: [
+										{name: "索引管理", id: "webmanageindex-index", url: "{{.MainPath}}/editbook"},
+										{name: "修改配置", id: "webmanageindex-config", url: "{{.MainPath}}/editbook"}
+									]
+								}
+							]
+						},
+						{
+							name: "规则管理",
+							id: "rulemanage",
+							iconClass: "el-icon-time",
+							children: [
+								{
+									name: "规则..",
+									id: "ruledit",
+									children: [
+										{name: "修改规则", id: "ruledit-config", url: "{{.MainPath}}/editrule"},
+									]
+								}
+							]
+						},
+						{
+							name: "日志管理",
+							id: "logmanage",
+							iconClass: "el-icon-time",
+							children: [
+								{
+									name: "日志..",
+									id: "seelog",
+									children: [
+										{name: "实时日志", id: "seelog-index", url: "{{.MainPath}}/realtimelog"},
+									]
+								}
+							]
+						},
+					]
+				};
+			},
+			mounted(){
+				var Token = localStorage.getItem("token");
+				axios.defaults.headers.common['Authorization'] = "Bearer "+Token;
+				this.postSpider2Status()
+			},
+			methods: {
+				postSpider2Status(){
+					this.spider.SwitchStatus = false
+					axios({
+						method: 'post',
+						url: '{{.managetPath}}/spiderstatus',
+						data: Qs.stringify({status:'?'})
+					}).then((response) => { //这里使用了ES6的语法
+						//请求成功返回的数据
+						//this.msgdialog(response.data.Info,'消息')
+						this.spider.On=response.data.Data.Status.Switch
+						this.spider.TagValue =  response.data.Info
+						this.spider.TagType=response.data.Data.Status.Switch?"success":"danger"
+						this.spider.SwitchStatus=response.data.Data.Status.Verification==response.data.Data.Status.Switch?false:true
+					}).catch((error) => {
+						console.log(error);
+						this.msgError(error);
+					})
+				},
+				postSpider2Switch(){
+					this.spider.SwitchStatus = true
+					axios({
+						method: 'post',
+						url: '{{.managetPath}}/spiderswitch',
+						data: Qs.stringify({on:this.spiderOn})
+					}).then((response) => { //这里使用了ES6的语法
+						//请求成功返回的数据
+						if (response.data.Status > 0) {
+							//this.ruleForm = response.data.Data
+							//this.ruleForm.Model = response.data.Data.Model +""
+							this.$message({
+								message: response.data.Info,
+								type: 'success'
+							});
+						} else {
+							this.msgError(response.data.Info);
+						}
+					}).catch((error) => {
+						console.log(error);
+						this.msgError(error);
+					})
+				},
+				msgdialog(message,title) {
+					this.$notify({
+						title: title,
+						message: message,
+						type: 'warning',
+					});
+				},
+				msgSuccess(message) {
+					// this.$message({
+					//     message: message,
+					//     type: 'success'
+					// });
+					this.$notify({
+						title: "成功",
+						message: message,
+						type: 'success',
+					});
+				},
+				msgError(message) {
+					//this.$message.error(message);
+					this.$notify.error({
+						title: '错误',
+						message: message,
+						duration: 0
+					});
+				},
+				handleOpen(key, keyPath) {
+					console.log(key, keyPath);
+				},
+				handleClose(key, keyPath) {
+					console.log(key, keyPath);
+				},
+				handleSelect(key, keyPath) {
+					console.log(key, keyPath);
+				},
+				handleCommand(command) {
+					this.$message('click on item ' + command);
+				},
+				iframeUrlopen(url) {
+					this.iframeUrl = url;
+				}
+			}
+		})
+	</script>
+</html>

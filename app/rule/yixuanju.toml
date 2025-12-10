@@ -1,0 +1,44 @@
+##############
+# 可用变量
+# {BookId_DividedBy1000} BookId除以1000
+# {BookId} 书籍Id
+# {ChapterId} 章节ID
+##############
+Id = "yixuanju"
+Db = "yixuanju#com"
+IsOn = true
+Model = 1
+SSL = false
+Encrypt = "utf-8"
+RootUrl = "https://www.yixuanju.com"
+IndexesUrl = ["https://www.yixuanju.com/"]
+IndexesId = "<a href=\"/book/(\\d*)\" class=\"am-list-item-hd \">.+?</a>"
+IdSets = "14058,15515,11027"
+IdLoopSleep = 1
+BookInfoUrl = "https://www.yixuanju.com/book/{BookId}"
+BookInfoSleep = 1
+Name = "<h2 class=\"am-u-sm-8 am-text-truncate\">(.+?)</h2>"
+ReName = ""
+Author = "<div class=\"book-author am-u-sm-4 am-text-truncate\">\\s*(.+?)\\s*</div>"
+ReAuthor = ""
+Intro = "(?ms)<div class=\"am-intro-right book-info-text\">\\s*(.+?)\\s*</div>"
+ReIntro = ""
+Class = "<li><a href=\"/list/\\d*/\\d*/\\d*/\\d*\">(.+?)</a></li>"
+ReClass = ""
+Img = "<img src=\"(.+?)\" style=\"height: 15rem;\" alt=\".+?\"/>"
+ReImg = ""
+DefaultImg = "default.jpg"
+BookChapterListUrl = "https://www.yixuanju.com/book/{BookId}"
+BookChapterListSleep = 1
+BookChapterListBlock = "(?ms)<ul class=\"am-list am-list-static\">(.+?)</ul>"
+ReBookChapterListBlock = ""
+BookChapterId = "<li class=\"am-u-sm-6 am-u-md-4\"><a href=\"/book/\\d*/(\\d*)\">(.+?)</a></li>"
+ReBookChapterId = ""
+BookChapterName = "<li class=\"am-u-sm-6 am-u-md-4\"><a href=\"/book/\\d*/\\d*\">(.+?)</a></li>"
+ReBookChapterName = ""
+ContrastLastChapter = 5
+BookChapterUrl = "https://www.yixuanju.com/book/{BookId}/{ChapterId}"
+BookChapterSleep = 1
+BookChapterContent = "(?ms)<article class='cha-content' id='cha-content'>(.+?)</article>"
+ReBookChapterContent = ""
+FrontBookChapterContent = "/^\\s*<article class='cha-content' id='cha-content'>((.|\\s)+?)<\\/article>$/gm"

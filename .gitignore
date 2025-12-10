@@ -1,0 +1,5 @@
+*.rar
+*.zip
+**/run/
+​**/log/
+​**/cache/

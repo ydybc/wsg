@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>editrule</title>
+    <link rel="stylesheet" href="https://cdn.bootcss.com/element-ui/2.11.1/theme-chalk/index.css">
+    <style>
+        body{
+            font-family: "Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","微软雅黑",Arial,sans-serif;
+        }
+        .el-row {
+            margin-bottom: 20px;
+        &:last-child {
+             margin-bottom: 0;
+         }
+        }
+        .el-col {
+            border-radius: 4px;
+        }
+        .bg-purple-dark {
+            background: #99a9bf;
+        }
+        .bg-purple {
+            background: #d3dce6;
+        }
+        .bg-purple-light {
+            background: #e5e9f2;
+        }
+        .grid-content {
+            border-radius: 4px;
+            min-height: 36px;
+        }
+        .row-bg {
+            padding: 10px 0;
+            background-color: #f9fafc;
+        }
+        .content{
+            display:flex;
+            height:100%;
+        }
+        .left{
+            flex:1;
+        }
+        .right{
+            flex:1;
+        }
+        .el-form-item__label{
+            color: darkred;
+        }
+        .rerule-color{
+            color: blue;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <el-container>
+
+        <el-main>
+            <el-tabs tab-position="right" style="height: 100%;">
+                <el-tab-pane label="更新索引">
+                    <el-container>
+                        <el-header>
+                            <el-row :gutter="10">
+                                <el-col :span="6">
+                                    <el-input placeholder="请输入内容" v-model="inputData.indexData.info.name" clearable>
+                                        <template slot="prepend">Name</template>
+                                    </el-input>
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-input placeholder="请输入内容" v-model="inputData.indexData.info.author" clearable>
+                                        <template slot="prepend">Author</template>
+                                    </el-input>
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-button type="primary" @click="psotIndexDataTo5C" icon="el-icon-search">搜索</el-button>
+                                </el-col>
+                            </el-row>
+                        </el-header>
+                        <el-main>
+                            <el-row type="flex" justify="space-between">
+                                <b>索引列表</b> <el-checkbox v-model="btn.autoGetInfoToRemoteIdAndRuleName">自动获取远端信息</el-checkbox>
+                            </el-row>
+                            <template>
+                                <el-table
+                                        ref="indexInfoDataTable"
+                                        :data="inputData.indexData.info.data"
+                                        max-height="300"
+                                        highlight-current-row
+                                        style="width: 100%;margin-bottom: 10px;">
+                                    <el-table-column
+                                            fixed="left"
+                                            min-width="220"
+                                            type="Id"
+                                            property="Id"
+                                            label="Id">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="200"
+                                            property="Name"
+                                            label="名称">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="200"
+                                            property="Author"
+                                            label="作者">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="150"
+                                            property="UpdateTime"
+                                            label="更新时间">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="150"
+                                            property="CreateTime"
+                                            label="创建时间">
+                                    </el-table-column>
+                                    <el-table-column
+                                            fixed="right"
+                                            min-width="50"
+                                            label="操作">
+                                        <template slot-scope="scope">
+                                            <el-button @click="mainEditDataToIndexInfo(scope.$index)" type="text" size="small">载入</el-button>
+                                        </template>
+                                    </el-table-column>
+                                </el-table>
+                            </template>
+                            <el-row type="flex" justify="space-between">
+                                    <el-button size="small" @click="setIndexListCurrent()">取消选择/清空</el-button>
+                                    <el-button-group>
+                                            <el-button  v-for="(item,index) in dataListBtnGroup"  size="small" type="primary" @click="pushListToBtnGroupIndex(item.Id)">${item.WebSite}</el-button>
+                                    </el-button-group>
+                            </el-row>
+                            <el-row>
+                                <el-alert
+                                        v-show="inputData.alert.mainContrast.show"
+                                        :title="inputData.alert.mainContrast.title"
+                                        :type="inputData.alert.mainContrast.type"
+                                        effect="dark"
+                                        :closable="true"
+                                        :description="inputData.alert.mainContrast.content"
+                                        @close="mainAlertCallback"
+                                        show-icon>
+                                </el-alert>
+                            </el-row>
+                            <template>
+                                <el-row type="flex" justify="space-between">
+                                    <span>
+                                        <el-tag type="danger" effect="plain"><b><span>MainID:</span> <span>${inputData.mainData.info.detail.Id}</span></b></el-tag>
+                                    </span>
+                                    <span style="margin-left: auto;margin-right: 10px;">
+                                        <el-tag type="info" effect="plain"><b><span>创建时间:</span> <span>${inputData.mainData.info.detail.CreateTime}</span></b></el-tag>
+                                        <el-tag type="info" effect="plain"><b><span>更新时间:</span> <span>${inputData.mainData.info.detail.UpdateTime}</span></b></el-tag>
+                                    </span>
+
+                                    <span>
+                                        <el-button @click="lockIndexInfo" size="small" type="primary" :icon="btn.lockIndexInfo_Icon" circle></el-button>
+                                        <el-button @click="showIndexData" size="small" type="primary" :icon="show.IndexDataIcon" circle></el-button>
+                                    </span>
+                                </el-row>
+                                <div v-show="show.IndexData">
+                                <el-row  :gutter="10">
+                                    <el-col :span="9">
+                                        <el-input size="small" placeholder="名称" v-model="inputData.mainData.info.detail.Name" :disabled="lock.noteditIndexInfo">
+                                            <template slot="prepend">名称</template>
+                                        </el-input>
+                                    </el-col>
+                                    <el-col :span="9">
+                                        <el-input size="small" placeholder="作者" v-model="inputData.mainData.info.detail.Author" :disabled="lock.noteditIndexInfo">
+                                            <template slot="prepend">作者</template>
+                                        </el-input>
+                                    </el-col>
+                                    <el-col :span="6">
+                                        <el-input size="small" placeholder="分类" v-model="inputData.mainData.info.detail.Class" :disabled="lock.noteditIndexInfo">
+                                            <template slot="prepend">分类</template>
+                                        </el-input>
+                                    </el-col>
+                                </el-row>
+                                <el-row  :gutter="10">
+                                    <el-col :span="12">
+                                        <el-input size="small" v-model="inputData.mainData.info.showother.UsedNameString" :disabled="lock.noteditIndexInfo">
+                                            <template slot="prepend">曾名称</template>
+                                        </el-input>
+                                    </el-col>
+                                    <el-col :span="12">
+                                        <el-input size="small" v-model="inputData.mainData.info.showother.UsedAuthorString" :disabled="lock.noteditIndexInfo">
+                                            <template slot="prepend">曾作者</template>
+                                        </el-input>
+                                    </el-col>
+                                </el-row>
+                                <el-row :gutter="10">
+                                    <el-col :span="24">
+                                        <el-input size="small" v-model="inputData.mainData.info.detail.Cover" :disabled="lock.noteditIndexInfo">
+                                            <template slot="prepend">图片</template>
+                                        </el-input>
+                                    </el-col>
+                                </el-row>
+                                <el-row  :gutter="10">
+                                    <el-col :span="4">
+                                        <el-image
+                                                style="width: 120px; height: 100px"
+                                                :src="inputData.mainData.info.detail.Cover"
+                                                fit="fill">
+                                        </el-image>
+                                    </el-col>
+                                    <el-col :span="20" >
+                                        <el-input
+                                                type="textarea"
+                                                :rows="4"
+                                                placeholder="..."
+                                                :disabled="lock.noteditIndexInfo"
+                                                v-model="inputData.mainData.info.detail.Intro">
+                                        </el-input>
+                                    </el-col>
+                                </el-row>
+                                </div>
+                            </template>
+                            <template>
+                                <el-row type="flex" justify="space-between">
+                                    <span>
+                                        <el-tag effect="plain"><b><span>ListID:</span> <span>${inputData.mainData.list.detail.Id}</span></b></el-tag>
+                                        <el-tag effect="plain"><b>规则:</b> <span>${inputData.mainData.list.detail.WebSite}</span></el-tag>
+                                        <el-tag effect="plain"><b>RemoteID:</b> <span>${inputData.mainData.list.detail.RemoteId}</span></el-tag>
+                                    </span>
+                                    <span style="margin-left: auto;margin-right: 10px;">
+                                        <el-tag type="info" effect="plain"><span>创建时间:</span> <span>${inputData.mainData.list.detail.CreateTime}</span></el-tag>
+                                        <el-tag type="info" effect="plain"><span>更新时间:</span> <span>${inputData.mainData.list.detail.UpdateTime}</span></el-tag>
+                                    </span>
+                                    <span>
+                                        <el-button @click="lockIndexList" size="small" type="primary" :icon="btn.lockIndexList_Icon" circle></el-button>
+                                        <el-button @click="showRemoteData" size="small" type="primary" :icon="show.RemoteDataIcon" circle></el-button>
+                                    </span>
+                                </el-row>
+                                <div v-show="show.RemoteData">
+                                    <el-row  :gutter="10">
+                                        <el-col :span="9">
+                                            <el-input size="small" placeholder="名称" v-model="inputData.mainData.list.detail.Name" :disabled="lock.noteditIndexList">
+                                                <template slot="prepend">名称</template>
+                                            </el-input>
+                                        </el-col>
+                                        <el-col :span="9">
+                                            <el-input size="small" placeholder="作者" v-model="inputData.mainData.list.detail.Author" :disabled="lock.noteditIndexList">
+                                                <template slot="prepend">作者</template>
+                                            </el-input>
+                                        </el-col>
+                                        <el-col :span="6">
+                                            <el-input size="small" placeholder="MainID" v-model="inputData.mainData.list.detail.BookId" disabled>
+                                                <template slot="prepend">MainID</template>
+                                            </el-input>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row  :gutter="10">
+                                        <el-col :span="12">
+                                            <el-input size="small" v-model="inputData.mainData.list.showother.UsedNameString" :disabled="lock.noteditIndexList">
+                                                <template slot="prepend">曾名称</template>
+                                            </el-input>
+                                        </el-col>
+                                        <el-col :span="12">
+                                            <el-input size="small" v-model="inputData.mainData.list.showother.UsedAuthorString" :disabled="lock.noteditIndexList">
+                                                <template slot="prepend">曾作者</template>
+                                            </el-input>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row :gutter="10">
+                                        <el-col :span="12">
+                                            <el-input size="small" placeholder="信息页" v-model="inputData.mainData.list.detail.BookInfoUrl" :disabled="lock.noteditIndexList">
+                                                <template slot="prepend">信息页Url</template>
+                                            </el-input>
+                                        </el-col>
+                                        <el-col :span="12">
+                                            <el-input size="small" placeholder="列表页" v-model="inputData.mainData.list.detail.ChapterListUrl" :disabled="lock.noteditIndexList">
+                                                <template slot="prepend">列表页Url</template>
+                                            </el-input>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row :gutter="10">
+                                        <el-col :span="24">
+                                            <el-input size="small" v-model="inputData.mainData.list.detail.Cover" :disabled="lock.noteditIndexInfo">
+                                                <template slot="prepend">图片Url</template>
+                                            </el-input>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row  :gutter="10">
+                                        <el-col :span="4">
+                                            <el-image
+                                                    style="width: 120px; height: 100px"
+                                                    :src="inputData.mainData.list.detail.Cover"
+                                                    fit="fill">
+                                            </el-image>
+                                        </el-col>
+                                        <el-col :span="20" >
+                                            <el-input
+                                                    type="textarea"
+                                                    :rows="4"
+                                                    placeholder="..."
+                                                    :disabled="lock.noteditIndexInfo"
+                                                    v-model="inputData.mainData.list.detail.Intro">
+                                            </el-input>
+                                        </el-col>
+                                    </el-row>
+                                </div>
+                                <el-divider content-position="left">RemoteInfo</el-divider>
+                                <div v-loading="table.remoteListLoading">
+                                <el-row type="flex" justify="space-between">
+                                    <span>
+                                        <el-tag type="info" effect="plain"><span>RemoteId:</span> <span>${GetInfo.RemoteId}</span></el-tag>
+                                        <el-tag type="info" effect="plain"><span>名称:</span> <span>${GetInfo.Name}</span></el-tag>
+                                        <el-tag type="info" effect="plain"><span>作者:</span> <span>${GetInfo.Author}</span></el-tag>
+                                        <el-tag type="info" effect="plain"><span>分类:</span> <span>${GetInfo.Class}</span></el-tag>
+                                    </span>
+                                    <span>
+                                        <el-button @click="lockRemoteInfo" size="small" type="primary" :icon="btn.lockRemoteInfo_Icon" circle></el-button>
+                                    </span>
+                                </el-row>
+                                <el-row :gutter="10">
+                                    <el-col :span="24">
+                                        <el-tag type="info" effect="plain"><span>图片Url:</span> <span>${GetInfo.Cover}</span></el-tag>
+                                    </el-col>
+
+                                </el-row>
+                                <el-row :gutter="10">
+                                    <el-col :span="3">
+                                            <el-image style="width: 120px; height: 100px" :src="GetInfo.Cover" fit="fill">
+                                            </el-image>
+                                    </el-col>
+                                    <el-col :span="21" >
+                                        <el-input type="textarea" :rows="4" placeholder="..." v-model="GetInfo.Intro">
+                                        </el-input>
+                                    </el-col>
+                                </el-row>
+                                </div>
+                                <el-row>
+
+                                    <el-button type="primary" icon="el-icon-collection-tag" :disabled="lock.noteditRemoteInfo"
+                                               @click="updateListToListId(inputData.mainData.list.detail.Id,inputData.mainData.list.detail.BookId,inputData.mainData.list.detail.WebSite,inputData.mainData.list.detail.RemoteId)">更新[${inputData.mainData.list.detail.WebSite}:${inputData.mainData.list.detail.Id}]子索引</el-button>
+                                    <el-button type="danger" icon="el-icon-picture" :disabled="lock.noteditRemoteInfo"
+                                               @click="updateInfoCoverToMainId(inputData.mainData.info.detail.Id,inputData.mainData.list.detail.WebSite,inputData.mainData.list.detail.RemoteId)">更新图片到主索引</el-button>
+                                    <el-button type="danger" icon="el-icon-coin" :disabled="lock.noteditRemoteInfo"
+                                               @click="updateAllData">更新数据到主索引</el-button>
+                                </el-row>
+
+                            </template>
+                            <template>
+                                <el-row>
+                                    <el-col :span="12">
+                                        <el-table height="400" ref="localChapterListTable" v-loading="table.loaclListLoading" :data="inputData.mainData.list.detail.ListData" stripe border style="width: 100%">
+                                            <el-table-column
+                                                type="index"
+                                                :index="loaclListIndexId"
+                                                width="100">
+                                            </el-table-column>
+                                            <el-table-column
+                                                prop="Name"
+                                                label="章名">
+                                            </el-table-column>
+                                            <el-table-column
+                                                prop="Id"
+                                                label="ID">
+                                            </el-table-column>
+                                        </el-table>
+                                    </el-col>
+                                    <el-col :span="12">
+                                        <el-table height="400" ref="remoteChapterListTable" v-loading="table.remoteListLoading" :data="GetInfo.ListData" stripe border style="width: 100%">
+                                            <el-table-column
+                                                type="index"
+                                                :index="remoteListIndexId"
+                                                width="100">
+                                            </el-table-column>
+                                            <el-table-column
+                                                prop="Name"
+                                                label="源章名">
+                                            </el-table-column>
+                                            <el-table-column
+                                                prop="Id"
+                                                label="源Id">
+                                            </el-table-column>
+                                        </el-table>
+                                    </el-col>
+
+                                </el-row>
+                            </template>
+                        </el-main>
+                    </el-container>
+                </el-tab-pane>
+                <el-tab-pane label="主索引管理">
+                    <el-container>
+                        <el-header>
+                            <h1>主索引管理</h1>
+                        </el-header>
+                        <el-main>
+                            <el-row :gutter="10">
+                                <el-col :span="8">
+                                    <el-input size="medium" placeholder="请输入内容" v-model="inputData.indexData.info.name" clearable>
+                                        <template slot="prepend">名称</template>
+                                    </el-input>
+                                </el-col>
+                                <el-col :span="8">
+                                    <el-input size="medium" placeholder="请输入内容" v-model="inputData.indexData.info.author" clearable>
+                                        <template slot="prepend">作者</template>
+                                    </el-input>
+                                </el-col>
+                                <el-col :span="8">
+                                    <el-input size="medium" placeholder="请输入内容" v-model="inputData.indexData.info.id" clearable>
+                                        <template slot="prepend">Id</template>
+                                    </el-input>
+                                </el-col>
+                            </el-row>
+                            <el-row :gutter="10">
+                                <el-col :span="8">
+                                    <el-input size="medium" placeholder="请输入内容" v-model="inputData.indexData.info.usedName" clearable>
+                                        <template slot="prepend">曾用名</template>
+                                    </el-input>
+                                </el-col>
+
+                                <el-col :span="8">
+                                    <el-input size="medium" placeholder="请输入内容" v-model="inputData.indexData.info.usedAuthor" clearable>
+                                        <template slot="prepend">曾作者</template>
+                                    </el-input>
+                                </el-col>
+                                <el-col :span="8">
+                                    <el-button size="medium" type="primary" @click="psotIndexDataTo5C" icon="el-icon-search">搜索</el-button>
+                                </el-col>
+                            </el-row>
+                            <template>
+                                <el-table
+{{/*                                        ref="mainIndexInfoDataTable"*/}}
+                                        :data="inputData.indexData.info.data"
+                                        max-height="300"
+                                        highlight-current-row
+{{/*                                        @current-change="handleIndexListCurrentChange"*/}}
+                                        style="width: 100%;margin-bottom: 10px;">
+                                    <el-table-column
+                                            fixed="left"
+                                            min-width="210"
+                                            type="Id"
+                                            property="Id"
+                                            label="Id">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="220"
+                                            property="Name"
+                                            label="名称">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="220"
+                                            property="Author"
+                                            label="作者">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="140"
+                                            sortable
+                                            property="UpdateTime"
+                                            label="更新时间">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="140"
+                                            sortable
+                                            property="CreateTime"
+                                            label="创建时间">
+                                    </el-table-column>
+                                    <el-table-column
+                                            fixed="right"
+                                            min-width="100"
+                                            label="操作">
+                                        <template slot-scope="scope">
+                                            <el-button @click="sonEditDataToInfoAndListToDataIndex(scope.$index,inputData.indexData.info)" type="text" size="small">编辑</el-button>
+                                            <el-button
+                                                    @click.native.prevent="sonDeleteDataToInfoAndList(scope.$index, inputData.indexData.info.data,'info')"
+                                                    type="text"
+                                                    size="small">
+                                                删除
+                                            </el-button>
+                                        </template>
+                                    </el-table-column>
+                                </el-table>
+                            </template>
+                            <template>
+                                <el-row type="flex" justify="space-between">
+                                    <span>
+                                        <el-tag type="danger" effect="plain"><b><span>MainID:</span> <span>${inputData.indexData.info.detail.Id}</span></b></el-tag>
+                                    </span>
+                                    <span style="margin-left: auto;margin-right: 10px;">
+                                        <el-tag type="info" effect="plain"><b><span>创建时间:</span> <span>${inputData.indexData.info.detail.CreateTime}</span></b></el-tag>
+                                        <el-tag type="info" effect="plain"><b><span>更新时间:</span> <span>${inputData.indexData.info.detail.UpdateTime}</span></b></el-tag>
+                                    </span>
+                                </el-row>
+
+                                    <el-row  :gutter="10">
+                                        <el-col :span="9">
+                                            <el-input size="small" placeholder="名称" v-model="inputData.indexData.info.detail.Name">
+                                                <template slot="prepend">名称</template>
+                                            </el-input>
+                                        </el-col>
+                                        <el-col :span="9">
+                                            <el-input size="small" placeholder="作者" v-model="inputData.indexData.info.detail.Author">
+                                                <template slot="prepend">作者</template>
+                                            </el-input>
+                                        </el-col>
+                                        <el-col :span="6">
+                                            <el-input size="small" placeholder="分类" v-model="inputData.indexData.info.detail.Class">
+                                                <template slot="prepend">分类</template>
+                                            </el-input>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row  :gutter="10">
+                                        <el-col :span="12">
+                                            <el-input size="small" placeholder="名称" v-model="inputData.indexData.info.showother.UsedNameString">
+                                                <template slot="prepend">曾名称</template>
+                                            </el-input>
+                                        </el-col>
+                                        <el-col :span="12">
+                                            <el-input size="small" v-model="inputData.indexData.info.showother.UsedAuthorString">
+                                                <template slot="prepend">曾作者</template>
+                                            </el-input>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row :gutter="10">
+                                        <el-col :span="24">
+                                            <el-input size="small" v-model="inputData.indexData.info.detail.Cover">
+                                                <template slot="prepend">图片</template>
+                                            </el-input>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row :gutter="10">
+                                        <el-col :span="4">
+                                            <el-image
+                                                    style="width: 120px; height: 100px"
+                                                    :src="inputData.indexData.info.detail.Cover"
+                                                    fit="fill">
+                                            </el-image>
+                                        </el-col>
+                                        <el-col :span="20" >
+                                            <el-input
+                                                    type="textarea"
+                                                    :rows="4"
+                                                    placeholder="..."
+                                                    v-model="inputData.indexData.info.detail.Intro">
+                                            </el-input>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row>
+                                        <span>
+                                            <el-button @click="postInfoListToId(inputData.indexData.info.detail.Id,'',true,false,inputData.indexData)" icon="el-icon-refresh"  circle></el-button>
+                                            <el-button type="primary" @click="sonUpdateDataToInfoAndList(inputData.indexData.info,'info')" :disabled="inputData.indexData.info.islock">保存修改</el-button>
+                                            <el-button type="danger" @click="sonDeleteDataToInfoAndList(inputData.indexData.info.index,inputData.indexData.info.data,'info')"  :disabled="inputData.indexData.info.islock">删除</el-button>
+                                        </span>
+                                    </el-row>
+                            </template>
+                        </el-main>
+                        <el-footer>Footer</el-footer>
+                    </el-container>
+                </el-tab-pane>
+                <el-tab-pane label="子索引管理">
+                    <el-container>
+                        <el-header>
+                            <h1>子索引管理</h1>
+                        </el-header>
+                        <el-main>
+                            <el-row :gutter="10">
+                                <el-col :span="9">
+                                    <el-input size="medium" placeholder="请输入内容" v-model="inputData.indexData.list.name" clearable>
+                                        <template slot="prepend">名称</template>
+                                    </el-input>
+                                </el-col>
+                                <el-col :span="9">
+                                    <el-input size="medium" placeholder="请输入内容" v-model="inputData.indexData.list.author" clearable>
+                                        <template slot="prepend">作者</template>
+                                    </el-input>
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-input size="medium" placeholder="请输入内容" v-model="inputData.indexData.list.bookid" clearable>
+                                        <template slot="prepend">主索引ID</template>
+                                    </el-input>
+                                </el-col>
+                            </el-row>
+                            <el-row type="flex" justify="space-between" :gutter="10">
+                                <el-col :span="4">
+                                    <el-select  size="medium"  v-model="rulename" placeholder="请选择规则">
+                                        <template slot="prepend">远端ID</template>
+                                        <el-option
+                                                v-for="item in ruleList"
+                                                :key="item.value"
+                                                :label="item.label"
+                                                :value="item.value">
+                                        </el-option>
+                                    </el-select>
+                                </el-col>
+                                <el-col :span="5">
+                                    <el-input size="medium" placeholder="请输入内容" v-model="inputData.indexData.list.remoteid" clearable>
+                                        <template slot="prepend">远端ID</template>
+                                    </el-input>
+                                </el-col>
+                                <el-col :span="9">
+                                    <el-input size="medium" placeholder="ID" v-model="inputData.indexData.list.id" clearable>
+                                        <template slot="prepend">ID</template>
+                                    </el-input>
+                                </el-col>
+                                <el-col :span="6">
+                                    <el-button  size="medium" type="primary"  @click="postRuleList">${btn.getRuleListName}</el-button>
+                                    <el-button  size="medium" type="primary" @click="postListDataTo5C" icon="el-icon-search">搜索</el-button>
+                                </el-col>
+                            </el-row>
+                            <el-row>
+                                <el-col :span="12">
+
+                                </el-col>
+                                <el-col :span="12">
+
+                                </el-col>
+                            </el-row>
+                            <template>
+                                <el-table
+                                        ref="sonIndexListDataTable"
+                                        :data="inputData.indexData.list.data"
+                                        max-height="300"
+                                        stripe
+                                        highlight-current-row
+{{/*                                        @current-change="handleIndexListCurrentChange"*/}}
+                                        style="width: 100%;margin-bottom: 10px;">
+                                    <el-table-column
+                                            fixed="left"
+                                            min-width="210"
+                                            type="Id"
+                                            property="Id"
+                                            label="Id">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="180"
+                                            property="Name"
+                                            label="名称">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="180"
+                                            property="Author"
+                                            label="作者">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="120"
+                                            property="RemoteId"
+                                            label="远端ID">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="210"
+                                            property="BookId"
+                                            label="BookId(MainId)">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="120"
+                                            property="WebSite"
+                                            label="规则">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="140"
+                                            sortable
+                                            property="UpdateTime"
+                                            label="更新时间">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="140"
+                                            sortable
+                                            property="CreateTime"
+                                            label="创建时间">
+                                    </el-table-column>
+                                    <el-table-column
+                                            fixed="right"
+                                            min-width="150"
+                                            label="操作">
+                                        <template slot-scope="scope">
+                                            <el-button @click="sonEditDataToInfoAndListToDataIndex(scope.$index,inputData.indexData.list)" type="text" size="small">编辑</el-button>
+                                            <el-button
+                                                @click.native.prevent="sonDeleteDataToInfoAndList(scope.$index, inputData.indexData.list.data,'list')"
+                                                type="danger"
+                                                size="small"
+                                                plain>
+                                                删除
+                                            </el-button>
+                                        </template>
+                                    </el-table-column>
+                                </el-table>
+                                <el-row type="flex" justify="space-between">
+                                    <span>
+                                        <el-tag effect="plain"><b>RemoteID:</b> <span>${inputData.indexData.list.detail.RemoteId}</span></el-tag>
+                                        <el-tag effect="plain"><b>MainID:</b> <span>${inputData.indexData.list.detail.Id}</span></el-tag>
+                                        <el-tag effect="plain"><b>规则:</b> <span>${inputData.indexData.list.detail.WebSite}</span></el-tag>
+                                    </span>
+                                    <span style="margin-left: auto;margin-right: 10px;">
+                                        <el-tag type="info" effect="plain"><span>创建时间:</span> <span>${inputData.indexData.list.detail.CreateTime}</span></el-tag>
+                                        <el-tag type="info" effect="plain"><span>更新时间:</span> <span>${inputData.indexData.list.detail.UpdateTime}</span></el-tag>
+                                    </span>
+                                </el-row>
+                                    <el-row  :gutter="10">
+                                        <el-col :span="9">
+                                            <el-input size="small" placeholder="名称" v-model="inputData.indexData.list.detail.Name">
+                                                <template slot="prepend">名称</template>
+                                            </el-input>
+                                        </el-col>
+                                        <el-col :span="9">
+                                            <el-input size="small" placeholder="作者" v-model="inputData.indexData.list.detail.Author">
+                                                <template slot="prepend">作者</template>
+                                            </el-input>
+                                        </el-col>
+                                        <el-col :span="6">
+                                            <el-input size="small" placeholder="分类" v-model="inputData.indexData.list.detail.Class">
+                                                <template slot="prepend">分类</template>
+                                            </el-input>
+                                        </el-col>
+                                    </el-row>
+                                    <el-row :gutter="10">
+                                        <el-col :span="12">
+                                            <el-input size="small" placeholder="信息页" v-model="inputData.indexData.list.detail.BookInfoUrl">
+                                                <template slot="prepend">信息页</template>
+                                            </el-input>
+                                        </el-col>
+                                        <el-col :span="12">
+                                            <el-input size="small" placeholder="列表页" v-model="inputData.indexData.list.detail.ChapterListUrl">
+                                                <template slot="prepend">列表页</template>
+                                            </el-input>
+                                        </el-col>
+                                    </el-row>
+                                <el-row :gutter="10">
+                                    <el-col :span="24">
+                                        <el-input size="small" v-model="inputData.indexData.list.detail.Cover">
+                                            <template slot="prepend">图片</template>
+                                        </el-input>
+                                    </el-col>
+                                </el-row>
+                                <el-row :gutter="10">
+                                    <el-col :span="4">
+                                        <el-image
+                                                style="width: 120px; height: 100px"
+                                                :src="inputData.indexData.list.detail.Cover"
+                                                fit="fill">
+                                        </el-image>
+                                    </el-col>
+                                    <el-col :span="20" >
+                                        <el-input
+                                                type="textarea"
+                                                :rows="4"
+                                                placeholder="..."
+                                                v-model="inputData.indexData.list.detail.Intro">
+                                        </el-input>
+                                    </el-col>
+                                </el-row>
+                                    <el-row :gutter="10">
+                                        <el-button @click="postInfoListToId('',inputData.indexData.list.detail.Id,false,true,inputData.indexData)" icon="el-icon-refresh"  circle></el-button>
+                                        <el-button type="primary" @click="sonUpdateDataToInfoAndList(inputData.indexData.list,'list')" :disabled="inputData.indexData.list.islock">保存修改</el-button>
+                                        <el-button type="danger" @click="sonDeleteDataToInfoAndList(inputData.indexData.list.index,inputData.indexData.list.data,'list')"  :disabled="inputData.indexData.list.islock">删除</el-button>
+                                    </el-row>
+
+                            </template>
+                        </el-main>
+                        <el-footer>Footer</el-footer>
+                    </el-container>
+
+                </el-tab-pane>
+                <el-tab-pane label="新增索引">
+                    <el-container>
+                        <el-header>
+                            <el-row>
+                                <span>
+
+                                        <el-form :inline="true"  label-width="120px">
+                                            <el-button :disabled="btn.getRuleListDisabled" type="primary"  @click="postRuleList">获取规则</el-button>
+                                            <el-form-item label="可用规则列表">
+                                                <el-select v-model="rulename" placeholder="请选择">
+                                                    <el-option
+                                                            v-for="item in ruleList"
+                                                            :key="item.value"
+                                                            :label="item.label"
+                                                            :value="item.value">
+                                                    </el-option>
+                                                </el-select>
+                                            </el-form-item>
+                                            <el-form-item label="需要抓取的ID">
+                                                <el-input placeholder="请输入ID" v-model="inputData.unknownData.getInfo.RemoteId" clearable></el-input>
+                                            </el-form-item>
+                                            <el-form-item>
+                                                <el-button :disabled="btn.getRuleDisabled" type="primary" @click="postGetInfoToRemoteIdAndRuleName(inputData.unknownData.getInfo.RemoteId,rulename,false)">抓取测试</el-button>
+                                            </el-form-item>
+                                            <el-form-item>
+                                                <el-button :disabled="btn.getRuleDisabled" type="primary" @click="postCreateInfo(inputData.unknownData.getInfo.RemoteId,rulename,false)">新增书籍</el-button>
+                                            </el-form-item>
+                                        </el-form>
+                                </span>
+                            </el-row>
+                        </el-header>
+                        <el-main>
+                            <template>
+                                <el-table
+                                        :data="inputData.unknownData.data"
+                                        max-height="300"
+                                        highlight-current-row
+                                        style="width: 100%;margin-bottom: 10px;">
+                                    <el-table-column
+                                            fixed="left"
+                                            min-width="220"
+                                            type="Id"
+                                            property="Id"
+                                            :label="inputData.unknownData.idClassTitle">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="200"
+                                            property="Name"
+                                            label="名称">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="200"
+                                            property="Author"
+                                            label="作者">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="150"
+                                            property="UpdateTime"
+                                            label="更新时间">
+                                    </el-table-column>
+                                    <el-table-column
+                                            min-width="150"
+                                            property="CreateTime"
+                                            label="创建时间">
+                                    </el-table-column>
+                                    <el-table-column
+                                            fixed="right"
+                                            min-width="50"
+                                            label="操作">
+{{/*                                        <template slot-scope="scope">*/}}
+{{/*                                            <el-button @click="mainEditDataToIndexInfo(scope.$index)" type="text" size="small">载入</el-button>*/}}
+{{/*                                        </template>*/}}
+                                    </el-table-column>
+                                </el-table>
+                            </template>
+                            <el-divider content-position="left">RemoteInfo</el-divider>
+                            <div v-loading="table.remoteListLoading">
+                                <el-row type="flex" justify="space-between">
+                                    <span>
+                                        <el-tag type="info" effect="plain"><span>RemoteId:</span> <span>${inputData.unknownData.getInfo.RemoteId}</span></el-tag>
+                                        <el-tag type="info" effect="plain"><span>名称:</span> <span>${inputData.unknownData.getInfo.Name}</span></el-tag>
+                                        <el-tag type="info" effect="plain"><span>作者:</span> <span>${inputData.unknownData.getInfo.Author}</span></el-tag>
+                                        <el-tag type="info" effect="plain"><span>分类:</span> <span>${inputData.unknownData.getInfo.Class}</span></el-tag>
+                                    </span>
+                                </el-row>
+                                <el-row :gutter="10">
+                                    <el-col :span="24">
+                                        <el-tag type="info" effect="plain"><span>图片Url:</span> <span>${inputData.unknownData.getInfo.Cover}</span></el-tag>
+                                    </el-col>
+                                </el-row>
+                                <el-row :gutter="10">
+                                    <el-col :span="3">
+                                        <el-image style="width: 120px; height: 100px" :src="inputData.unknownData.getInfo.Cover" fit="fill">
+                                        </el-image>
+                                    </el-col>
+                                    <el-col :span="21" >
+                                        <el-input type="textarea" :rows="4" placeholder="..." v-model="inputData.unknownData.getInfo.Intro">
+                                        </el-input>
+                                    </el-col>
+                                </el-row>
+                                <el-row>
+                                        <el-table height="400" ref="unknownChapterListTable" v-loading="table.unknownListLoading" :data="inputData.unknownData.getInfo.ListData" stripe border style="width: 100%">
+                                            <el-table-column
+                                                    type="index"
+                                                    :index="unknownListIndexId"
+                                                    width="100">
+                                            </el-table-column>
+                                            <el-table-column
+                                                    prop="Name"
+                                                    label="章节名">
+                                            </el-table-column>
+                                            <el-table-column
+                                                    prop="Id"
+                                                    label="章节ID">
+                                            </el-table-column>
+                                        </el-table>
+                                </el-row>
+                            </div>
+                        </el-main>
+                    </el-container>
+                </el-tab-pane>
+
+            </el-tabs>
+        </el-main>
+
+    </el-container>
+    <el-backtop></el-backtop>
+</div>
+</body>
+<script src="https://cdn.bootcss.com/vue/2.6.10/vue.js"></script>
+<!-- import JavaScript /admin/ruletest/ -->
+
+<script src="https://cdn.bootcss.com/element-ui/2.12.0/index.js"></script>
+{{/*<script src="//unpkg.com/@form-create/element-ui/dist/form-create.min.js"></script>*/}}
+<script src="https://cdn.bootcss.com/axios/0.19.0-beta.1/axios.min.js"></script>
+<script src="https://cdn.bootcss.com/qs/6.8.0/qs.min.js"></script>
+<script>
+    Date.prototype.Format = function(fmt)
+    { //author: meizz
+        var o = {
+            "M+" : this.getMonth()+1,                 //月份
+            "d+" : this.getDate(),                    //日
+            "h+" : this.getHours(),                   //小时
+            "m+" : this.getMinutes(),                 //分
+            "s+" : this.getSeconds(),                 //秒
+            "q+" : Math.floor((this.getMonth()+3)/3), //季度
+            "S"  : this.getMilliseconds()             //毫秒
+        };
+        if(/(y+)/.test(fmt))
+            fmt=fmt.replace(RegExp.$1, (this.getFullYear()+"").substr(4 - RegExp.$1.length));
+        for(var k in o)
+            if(new RegExp("("+ k +")").test(fmt))
+                fmt = fmt.replace(RegExp.$1, (RegExp.$1.length==1) ? (o[k]) : (("00"+ o[k]).substr((""+ o[k]).length)));
+        return fmt;
+    }
+    var LinkBr ='<br />';
+</script>
+<script>
+    new Vue({
+        el: '#app',
+        delimiters: ['${', '}'],
+        data() {
+            return {
+                ruleList: [],
+                rulename: '',
+                table:{
+                    remoteListLoading:false,
+                    localListLoading:false,
+                    unknownListLoading:false,
+                },
+                lock:{
+                    noteditIndexInfo: true,
+                    noteditIndexList:true,
+                    noteditRemoteInfo:true,
+                },
+                btn: {
+                    lockRemoteInfo_Icon:"el-icon-lock",
+                    lockIndexInfo_Icon:"el-icon-lock",
+                    lockIndexList_Icon:"el-icon-lock",
+                    getRuleListName: "获取规则",
+                    getRuleListDisabled: false,
+                    getRuleDisabled: true,
+                    autoGetInfoToRemoteIdAndRuleName:true
+                },
+                show:{
+                    RemoteData:false,
+                    IndexData:false,
+                    RemoteDataIcon:'el-icon-circle-plus',
+                    IndexDataIcon:'el-icon-circle-plus',
+                },
+                arrChangeStr:{
+                    indexData:{
+                        infoUsedName:'',
+                        infoUsedAuthor:'',
+                        listUsedName:'',
+                        listUsedAuthor:'',
+                    }
+                },
+                inputData:{
+                    alert:{
+                        mainContrast:{
+                            show:false,
+                            title:'',
+                            type:'',
+                            content:'',
+                        }
+                    },
+                    unknownData:{
+                        getInfo:{
+                            Name:'',
+                            Author:'',
+                            Cover:'',
+                            Intro:'',
+                            Class:'',
+                            WebSite:'',
+                            BookId:'',
+                            RemoteId:'',
+                            BookInfoUrl:'',
+                            ChapterListUrl:'',
+                            ListData:[],
+                            ChapterContentUrl:'',
+                            ChapterContent:'',
+                        },
+                        idClassTitle:"Id",
+                        data:[],
+                    },
+                    indexData:{
+                        info:{
+                            islock:true,
+                            name:'',
+                            author:'',
+                            id:'',
+                            usedName:'',
+                            usedAuthor:'',
+                            data:[],
+                            index:null,
+                            showother:{
+                                UsedNameString:'',
+                                UsedAuthorString:'',
+                                UpdateTimeFormat:'',
+                                CreateTimeFormat:'',
+                            },
+                            detail: {
+                                Id: null,
+                                Name: null,
+                                Author: null,
+                                Intro: null,
+                                Class: null,
+                                UsedName: [],
+                                UsedAuthor: [],
+                                UpdateTime: null,
+                                CreateTime: null,
+                                Cover: null,
+                            },
+                        },
+                        list:{
+                            islock:true,
+                            name:'',
+                            author:'',
+                            bookid:'',
+                            remoteid:'',
+                            id:'',
+                            website:'',
+                            data:[],
+                            index:null,
+                            showother:{
+                                UsedNameString:'',
+                                UsedAuthorString:'',
+                                UpdateTimeFormat:'',
+                                CreateTimeFormat:'',
+                            },
+                            detail: {
+                                Id: null,
+                                Name: null,
+                                Author: null,
+                                Intro: null,
+                                Class: null,
+                                Cover: null,
+                                WebSite: null,
+                                UsedName: [],
+                                UsedAuthor: [],
+                                BookId: null,
+                                RemoteId: null,
+                                BookInfoUrl: null,
+                                ChapterListUrl: null,
+                                UpdateTime: null,
+                                CreateTime: null,
+                                ListData: [],
+                                LastChapterData: [],
+                            },
+                        },
+                    },
+                    mainData: {
+                        info:{
+                            showother:{
+                                UsedNameString:'',
+                                UsedAuthorString:'',
+                                UpdateTimeFormat:'',
+                                CreateTimeFormat:'',
+                            },
+                            detail: {
+                                Id: null,
+                                Name: null,
+                                Author: null,
+                                Intro: null,
+                                Class: null,
+                                UsedName: [],
+                                UsedAuthor: [],
+                                UpdateTime: null,
+                                CreateTime: null,
+                                Cover: null,
+                            },
+                        },
+                        list: {
+                            showother:{
+                                UsedNameString:'',
+                                UsedAuthorString:'',
+                                UpdateTimeFormat:'',
+                                CreateTimeFormat:'',
+                            },
+                            detail: {
+                                Id: null,
+                                Name: null,
+                                Author: null,
+                                Intro: null,
+                                Class: null,
+                                Cover: null,
+                                WebSite: null,
+                                UsedName: [],
+                                UsedAuthor: [],
+                                BookId: null,
+                                RemoteId: null,
+                                BookInfoUrl: null,
+                                ChapterListUrl: null,
+                                UpdateTime: null,
+                                CreateTime: null,
+                                ListData: [],
+                                LastChapterData: [],
+                            },
+                        },
+                    },
+                },
+                interimListId:"",
+                dialogArr: [],
+                drawer: false,
+                direction: 'btt',
+                dataListBtnGroup:[],
+                indexAuthor: '',
+                indexName: '',
+                indexListIdVal: null,
+                indexListRadio: 'ziyouge',
+                indexListRadioDisabled: false,
+
+                sonEditData:{
+                    info: {
+                        Id: null,
+                        Name: null,
+                        Author: null,
+                        Intro: null,
+                        Class: null,
+                        UsedName: [],
+                        UsedAuthor: [],
+                        UpdateTime: null,
+                        CreateTime: null,
+                        Cover: null,
+                    },
+                    list: {
+                        Id: null,
+                        Name: null,
+                        Author: null,
+                        WebSite: null,
+                        UsedName: [],
+                        UsedAuthor: [],
+                        BookId: null,
+                        RemoteId: null,
+                        BookInfoUrl: null,
+                        ChapterListUrl: null,
+                        UpdateTime: null,
+                        CreateTime: null,
+                        ListData: [],
+                        LastChapterData: [],
+                    },
+                },
+                GetInfo:{
+                    Name:'',
+                    Author:'',
+                    Cover:'',
+                    Intro:'',
+                    Class:'',
+                    WebSite:'',
+                    BookId:'',
+                    RemoteId:'',
+                    BookInfoUrl:'',
+                    ChapterListUrl:'',
+                    ListData:[],
+                    ChapterContentUrl:'',
+                    ChapterContent:'',
+                },
+            }
+        },
+        mounted() {
+            var Token = localStorage.getItem("token");
+            axios.defaults.headers.common['Authorization'] = "Bearer " + Token;
+        },
+        methods: {
+
+            saveIndexAll(){
+
+            },
+            StrToArr(str){
+                return str.split(",")
+            },
+            ArrToStr(arr){
+                return arr.join(",")
+            },
+            showRemoteData(){ //显示子数据
+                if (this.show.RemoteData){
+                    this.show.RemoteData = false
+                    this.show.RemoteDataIcon = "el-icon-circle-plus"
+                }else{
+                    this.show.RemoteData = true
+                    this.show.RemoteDataIcon = "el-icon-circle-plus-outline"
+                }
+            },
+            showIndexData(){//显示主索引数据
+                if (this.show.IndexData){
+                        this.show.IndexData = false
+                        this.show.IndexDataIcon = "el-icon-circle-plus"
+                }else{
+                    this.show.IndexData = true
+                    this.show.IndexDataIcon = "el-icon-circle-plus-outline"
+                }
+            },
+            lockIndexInfo(){//锁定住索引数据修改相关
+                if (this.lock.noteditIndexInfo){
+                    this.lock.noteditIndexInfo =false
+                    this.btn.lockIndexInfo_Icon="el-icon-unlock"
+                }else{
+                    this.lock.noteditIndexInfo =true
+                    this.btn.lockIndexInfo_Icon="el-icon-lock"
+                }
+            },
+            lockIndexList(){//锁定子索引数据修改相关
+                if (this.lock.noteditIndexList){
+                    this.lock.noteditIndexList =false
+                    this.btn.lockIndexList_Icon="el-icon-unlock"
+                }else{
+                    this.lock.noteditIndexList =true
+                    this.btn.lockIndexList_Icon="el-icon-lock"
+                }
+            },
+            lockRemoteInfo(){//锁定远端信息的几个主要功能按钮
+                if (this.lock.noteditRemoteInfo){
+                    this.lock.noteditRemoteInfo =false
+                    this.btn.lockRemoteInfo_Icon="el-icon-unlock"
+                }else{
+                    this.lock.noteditRemoteInfo =true
+                    this.btn.lockRemoteInfo_Icon="el-icon-lock"
+                }
+            },
+            sonEditDataToInfoAndListToDataIndex(index,data){
+                console.log(data,index)
+                data.islock = false
+                data.index = index
+                data.detail = data.data[index]
+                data.showother.UsedNameString = this.ArrToStr(data.data[index].UsedName)
+                data.showother.UsedAuthorString = this.ArrToStr(data.data[index].UsedAuthor)
+                data.showother.CreateTimeFormat = new Date(data.data[index].CreateTime).Format("yyyy-MM-dd hh:mm:ss")
+                data.showother.UpdateTimeFormat = new Date(data.data[index].UpdateTime).Format("yyyy-MM-dd hh:mm:ss")
+            },
+            sonEditDataToListIndex(index){
+                this.inputData.indexData.list.islock = false
+                this.inputData.indexData.list.index = index
+                this.inputData.indexData.list.detail = this.inputData.indexData.list.data[index]
+            },
+            mainAlertCallback(){
+                this.inputData.alert.mainContrast.show = false
+            },
+            mainEditDataToIndexInfo(index) {//选择 主索引
+                this.inputData.mainData.info.detail = this.inputData.indexData.info.data[index]
+                console.log(this.inputData.indexData.info.data[index],index)
+                this.inputData.mainData.info.showother.UsedNameString = this.ArrToStr(this.inputData.indexData.info.data[index].UsedName)
+                this.inputData.mainData.info.showother.UsedAuthorString  = this.ArrToStr(this.inputData.indexData.info.data[index].UsedAuthor)
+                this.postListToInfoId()
+            },
+            setIndexListCurrent(row) {
+                this.$refs.indexInfoDataTable.setCurrentRow(row);
+            },
+            sonUpdateDataToInfoAndList(data,model){//索引管理界面使用,可以Updatainfo,Updatelist
+                let url=model=='info'?'updateinfo':'updatelist'
+                    data.detail.UsedName = data.showother.UsedNameString.split(",")
+                    data.detail.UsedAuthor = data.showother.UsedAuthorString.split(",")
+                    data.detail.CreateTime = new Date(data.detail.CreateTime).toISOString()
+                    data.detail.UpdateTime = new Date(data.detail.UpdateTime).toISOString()
+                this.$confirm("请确认修改当前索引?", '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios({
+                        method: 'post',
+                        url: '{{.editbookPath}}/'+url+'',
+                        data: JSON.stringify({Id:data.detail.Id,Data:data.detail})
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status > 0) {
+                            if (model=='info'){
+                                this.postInfoListToId(data.detail.Id,'',true,false,this.inputData.indexData)
+                            }
+                            if (model=='list'){
+                                this.postInfoListToId('',data.detail.Id,false,true,this.inputData.indexData)
+                            }
+                            this.msgSuccess(response.data.Info)
+                        } else {
+                            this.msgError(response.data.Info)
+                        }
+                    }).catch((error) => {
+                        console.log(error)
+                        this.msgError(error)
+                    })
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消修改'
+                    });
+                });
+            },
+            sonDeleteDataToInfoAndList(index,data,model){
+                this.$confirm("请确认删除当前索引?", '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios({
+                        method: 'post',
+                        url: '{{.editbookPath}}/deldata',
+                        data: Qs.stringify({Id:data[index].Id,Model:model})
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status > 0) {
+                            data.splice(index, 1)
+                            this.msgSuccess(response.data.Info)
+                        } else {
+                            this.msgError(response.data.Info)
+                        }
+                    }).catch((error) => {
+                        console.log(error)
+                        this.msgError(error)
+                    })
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消删除'
+                    });
+                });
+            },
+            //通过MainId 更新 图片链接到 主索引info
+            updateInfoCoverToMainId(id,ruleid,remoteid){
+                this.$confirm("请确认修改当前主索引"+id+"的图片?", '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios({
+                        method: 'post',
+                        url: '{{.editbookPath}}/updateinfocover',
+                        data: Qs.stringify({MainId:id,RuleName:ruleid,RemoteId:remoteid})
+                        //data: JSON.stringify(this.inputData.mainData.info.detail)
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status > 0) {
+                            this.postInfoListToId(response.data.Data.Id,'',true,false,this.inputData.mainData)
+                            this.msgSuccess(response.data.Info)
+                        } else {
+                            this.msgError(response.data.Info);
+                        }
+                    }).catch((error) => {
+                        console.log(error);
+                        this.msgError(error);
+                    })
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消修改'
+                    });
+                });
+            },
+            //通过Mainid 更新 子索引list
+            updateListToListId(id,mainid,ruleid,remoteid){
+                this.$confirm("请确认更新子索引:"+id+"?", '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios({
+                        method: 'post',
+                        url: '{{.editbookPath}}/updatechapterlistdata',
+                        data: Qs.stringify({ListId:id,InfoId:mainid,RuleName:ruleid,RemoteId:remoteid})
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status > 0) {
+                            this.postInfoListToId(response.data.Data.InfoId,response.data.Data.ListId,false,true,this.inputData.mainData)
+                            this.msgSuccess(response.data.Info)
+                        } else {
+                            this.msgError(response.data.Info);
+                        }
+                    }).catch((error) => {
+                        console.log(error);
+                        this.msgError(error);
+                    })
+                }).catch(() => {
+                    this.$message({
+                        type: 'info',
+                        message: '已取消更新'
+                    });
+                });
+
+            },
+            //修改InfoData 为主索引管理页面使用
+            updateIndexDataInfo(){
+                //保存主索引数据
+                if (!isEmpty(this.inputData.mainData.info.detail.Id)){
+                    axios({
+                        method: 'post',
+                        url: '{{.editbookPath}}/updateindexinfo',
+                        //data: Qs.stringify({rulename:this.rulename})
+                        data: JSON.stringify(this.inputData.mainData.info.detail)
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status > 0) {
+                            this.msgSuccess(response.data.Info)
+                        } else {
+                            this.msgError(response.data.Info);
+                        }
+                    }).catch((error) => {
+                        console.log(error);
+                        this.msgError(error);
+                    })
+                }else{
+                    this.msgError("Mainid为空");
+                }
+            },
+            //修改listData 为子索引管理页面使用
+            updateIndexDataList(){
+                if (!isEmpty(this.inputData.mainData.list.detail.BookId)&&!isEmpty(this.inputData.mainData.list.detail.Id)){
+                    axios({
+                        method: 'post',
+                        url: '{{.editbookPath}}/updateindexlist',
+                        //data: Qs.stringify({rulename:this.rulename})
+                        data: JSON.stringify(this.inputData.mainData.list.detail)
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status > 0) {
+                            this.msgSuccess(response.data.Info)
+                        } else {
+                            this.msgError(response.data.Info);
+                        }
+                    }).catch((error) => {
+                        console.log(error);
+                        this.msgError(error);
+                    })
+                }else{
+                    this.msgError("Mainid或listId为空");
+                }
+            },
+            updateAllData(){
+                if (!isEmpty(this.GetInfo.Name)&&!isEmpty(this.GetInfo.RemoteId)&&!isEmpty(this.inputData.mainData.info.detail.Name)&&!isEmpty(this.GetInfo.WebSite)){
+                    this.$confirm('<b>当前目标站信息</b>'+LinkBr+
+                        '名称:'+this.GetInfo.Name+LinkBr+
+                        '作者:'+this.GetInfo.Author+LinkBr+
+                        'RemoteId:'+this.GetInfo.RemoteId+LinkBr+
+                        'Rule:'+this.GetInfo.WebSite+LinkBr+
+                        '<b style="color: #f56c6c;">替换主索引和子索引</b>'+LinkBr+
+                        '<b>子索引</b>'+LinkBr+
+                        '子索引ID:'+this.inputData.mainData.list.detail.Id+LinkBr+
+                        '名称:'+this.inputData.mainData.list.detail.Name+LinkBr+
+                        '作者:'+this.inputData.mainData.list.detail.Author+LinkBr+
+                        'RemoteId:'+this.inputData.mainData.list.detail.RemoteId+LinkBr+
+                        '<b>主索引</b>'+LinkBr+
+                        '主索引ID:'+this.inputData.mainData.info.detail.Id+LinkBr+
+                        '名称:'+this.inputData.mainData.info.detail.Name+LinkBr+
+                        '作者:'+this.inputData.mainData.info.detail.Author+LinkBr+
+                        '是否继续?', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning',
+                        dangerouslyUseHTMLString:true
+                    }).then(() => {
+                        if (!isEmpty(this.inputData.mainData.info.detail.Id)){
+                            axios({
+                                method: 'post',
+                                url: '{{.editbookPath}}/updateindexall',
+                                //data: Qs.stringify({rulename:this.rulename})
+                                data: Qs.stringify({InfoId:this.inputData.mainData.info.detail.Id,ListId:this.inputData.mainData.list.detail.Id,RemoteId:this.GetInfo.RemoteId,RuleId:this.GetInfo.WebSite})
+                            }).then((response) => { //这里使用了ES6的语法
+                                //请求成功返回的数据
+                                if (response.data.Status > 0) {
+                                    this.postInfoListToId(response.data.Data.InfoId,response.data.Data.ListId,true,true,this.inputData.mainData)
+                                    this.msgSuccess(response.data.Info)
+                                    console.log(response.data.Data)
+                                } else {
+                                    this.msgError(response.data.Info)
+                                }
+                            }).catch((error) => {
+                                console.log(error);
+                                this.msgError(error);
+                            })
+                        }else{
+                            this.msgError("Mainid或listId为空");
+                        }
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消更新'
+                        });
+                    });
+                }else{
+                    this.msgError("出现了未知错误");
+                }
+
+
+            },
+            saveRemoteDataReplaceInfoImg(){
+
+            },
+            saveRemoteDataReplaceListData(){
+
+            },
+            postInfoListToId(infoId,listId,infoOk,listOk,data){//更细信息后进行的重载通过 主索引ID 子索引ID
+                //获取目标站信息
+                if(!isEmpty(infoId)&&infoOk||!isEmpty(listId)&&listOk){
+                    this.table.localListLoading = true //loading start
+                    axios({
+                        method: 'post',
+                        url: '{{.editbookPath}}/infolisttoid',
+                        data: Qs.stringify({InfoId:infoId,ListId:listId,InfoBool:infoOk,ListBool:listOk})
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status > 0) {
+                            console.log(response.data.Data)
+                            if (infoOk){
+                                data.info.detail = response.data.Data.Info
+                                data.info.showother.UsedNameString = this.ArrToStr(response.data.Data.Info.UsedName)
+                                data.info.showother.UsedAuthorString=this.ArrToStr(response.data.Data.Info.UsedAuthor)
+                                data.info.detail.UpdateTime =new Date(response.data.Data.Info.UpdateTime).Format("yyyy-MM-dd hh:mm:ss")
+                                data.info.detail.CreateTime =new Date(response.data.Data.Info.CreateTime).Format("yyyy-MM-dd hh:mm:ss")
+                            }
+                            if (listOk) {
+                                data.list.detail = response.data.Data.List
+                                data.list.showother.UsedNameString = this.ArrToStr(response.data.Data.List.UsedName)
+                                data.list.showother.UsedAuthorString = this.ArrToStr(response.data.Data.List.UsedAuthor)
+                                data.list.detail.UpdateTime = new Date(response.data.Data.List.UpdateTime).Format("yyyy-MM-dd hh:mm:ss")
+                                data.list.detail.CreateTime = new Date(response.data.Data.List.CreateTime).Format("yyyy-MM-dd hh:mm:ss")
+                            }
+                            this.msgSuccess(response.data.Info)
+                        } else {
+                            this.msgError(response.data.Info);
+                        }
+                        this.table.localListLoading = false
+                    }).catch((error) => {
+                        console.log(error);
+                        this.msgError(error);
+                        this.table.localListLoading = false // loading end
+                    })
+                }
+            },
+            postRuleList(){
+                axios({
+                    method: 'post',
+                    url: '{{.editrulePath}}/rulelist/',
+                    //data: Qs.stringify(this.ruleForm)
+                }).then((response) => { //这里使用了ES6的语法
+                    //请求成功返回的数据
+                    if (response.data.Status > 0) {
+                        //window.location.href = response.data.Url;
+                        this.ruleList = []
+                        this.ruleList.push({value:"",label:"无"})
+                        response.data.Data.forEach(item=>{
+                            this.ruleList.push({value:item,label:item})
+                            //执行代码
+                        })
+                        this.btn.getRuleDisabled = false;
+                        this.msgSuccess(response.data.Info)
+                    } else {
+                        this.btn.getRuleDisabled = true;
+                        this.msgError(response.data.Info);
+                    }
+
+                }).catch((error) => {
+                    this.btn.getRuleDisabled = true;
+                    console.log(error);
+                    this.msgError(error);
+                })
+            },
+            postListDataTo5C(){
+                axios({
+                    method: 'post',
+                    url: '{{.editbookPath}}/list5c',
+                    data: Qs.stringify({
+                        listRemoteId:this.inputData.indexData.list.remoteid,
+                        listRuleName:this.rulename,
+                        listBookId:this.inputData.indexData.list.bookid,
+                        listAuthor:this.inputData.indexData.list.author,
+                        listName:this.inputData.indexData.list.name,
+                        ListId:this.inputData.indexData.list.id,
+                    })
+                }).then((response) => { //这里使用了ES6的语法
+                    //请求成功返回的数据
+                    this.inputData.indexData.list.data = [] //清空搜索结果列表
+                    this.inputData.indexData.list.islock = true
+                    this.inputData.indexData.list.detail = emptyObj(this.inputData.indexData.list.detail)
+                    if (response.data.Status > 0) {
+                        this.inputData.indexData.list.data = response.data.Data
+                        for(let index in this.inputData.indexData.list.data) {
+                            this.inputData.indexData.list.data[index].UpdateTime =new Date(this.inputData.indexData.list.data[index].UpdateTime).Format("yyyy-MM-dd hh:mm:ss")
+                            this.inputData.indexData.list.data[index].CreateTime =new Date(this.inputData.indexData.list.data[index].CreateTime).Format("yyyy-MM-dd hh:mm:ss")
+                        }
+                        this.msgSuccess(response.data.Info)
+                    } else {
+                        this.msgError(response.data.Info);
+                    }
+                    this.table.remoteListLoading = false
+                }).catch((error) => {
+                    console.log(error);
+                    this.msgError(error);
+                    this.table.remoteListLoading = false // loading end
+                })
+            },
+            psotIndexDataTo5C(){ //搜索主索引 名称and作者
+                axios({
+                    method: 'post',
+                    url: '{{.editbookPath}}/index5c',
+                    data: Qs.stringify({
+                        indexName:this.inputData.indexData.info.name,
+                        indexAuthor:this.inputData.indexData.info.author,
+                        indexId:this.inputData.indexData.info.id,
+                        indexUName:this.inputData.indexData.info.usedName,
+                        indexUAuthor:this.inputData.indexData.info.usedAuthor,
+                    })
+                }).then((response) => { //这里使用了ES6的语法
+                    this.inputData.indexData.info.islock = true
+                    this.inputData.indexData.info.data = [] //清空搜索结果列表
+                    this.dataListBtnGroup = [] //清空子索引数据按钮组
+                    this.inputData.mainData.list.detail = emptyObj(this.inputData.mainData.list.detail) //重置
+                    this.inputData.mainData.info.detail = emptyObj(this.inputData.mainData.info.detail)
+                    this.inputData.indexData.info.detail = emptyObj(this.inputData.indexData.info.detail)
+                    this.GetInfo = emptyObj(this.GetInfo)
+                    console.log(this.indexdata)
+                    //请求成功返回的数据
+                    if (response.data.Status > 0) {
+                        //window.location.href = response.data.Url;
+                        this.inputData.indexData.info.data = response.data.Data
+                        for(let index in this.inputData.indexData.info.data) {
+                            this.inputData.indexData.info.data[index].UpdateTime =new Date(this.inputData.indexData.info.data[index].UpdateTime).Format("yyyy-MM-dd hh:mm:ss")
+                            this.inputData.indexData.info.data[index].CreateTime =new Date(this.inputData.indexData.info.data[index].CreateTime).Format("yyyy-MM-dd hh:mm:ss")
+                        }
+                        this.mainAlertExamineInfoData(this.inputData.indexData.info.data,'info')
+                        this.msgSuccess(response.data.Info)
+                    } else {
+                        this.msgError(response.data.Info);
+                    }
+
+                }).catch((error) => {
+                    console.log(error);
+                    this.msgError(error);
+                })
+            },
+            postGetInfoToRemoteIdAndRuleName(id,rulename,isUpdate){
+                //获取目标站信息
+                if(!isEmpty(id)&&!isEmpty(rulename)){
+                    this.table.remoteListLoading = true //loading start
+                    axios({
+                        method: 'post',
+                        url: '{{.editbookPath}}/getremoteruleandid',
+                        data: Qs.stringify({RemoteId:id,RuleName:rulename})
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status > 0) {
+                            for(let k in response.data.Data.ListData){
+                                response.data.Data.ListData[k].Name = this.htmlDecodeByRegExp(response.data.Data.ListData[k].Name)
+                            }
+                            if(isUpdate){
+                                this.GetInfo = response.data.Data
+                            }else{
+                                this.inputData.unknownData.getInfo = response.data.Data
+                                this.postIndexInfoListByRemoteIdAndRuleName(id,rulename,response.data.Data.Name,response.data.Data.Author,true)
+                            }
+                            this.$nextTick(() => {
+                                if(isUpdate){
+                                    this.$refs.remoteChapterListTable.bodyWrapper.scrollTop =this.$refs.remoteChapterListTable.$refs.bodyWrapper.scrollHeight;
+                                }else{
+                                    this.$refs.unknownChapterListTable.bodyWrapper.scrollTop =this.$refs.unknownChapterListTable.$refs.bodyWrapper.scrollHeight;
+                                }
+                            })
+                            this.msgSuccess(response.data.Info)
+                        } else {
+                            this.msgError(response.data.Info);
+                        }
+                        this.table.remoteListLoading = false
+                    }).catch((error) => {
+                        console.log(error);
+                        this.msgError(error);
+                        this.table.remoteListLoading = false // loading end
+                    })
+                }
+            },
+            postIndexInfoListByRemoteIdAndRuleName(id,rulename,name,author,isUpdate){
+                //获取目标站信息
+                if(!isEmpty(id)&&!isEmpty(rulename)&&!isEmpty(name)&&!isEmpty(author)){
+                    this.table.remoteListLoading = true //loading start
+                    axios({
+                        method: 'post',
+                        url: '{{.editbookPath}}/infolistbyremoteidandrulename',
+                        data: Qs.stringify({RemoteId:id,RuleName:rulename,BookName:name,BookAuthor:author})
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status ==1) {
+                            this.inputData.unknownData.idClassTitle = "Id"
+                            this.msgSuccess(response.data.Info)
+                        } else if(response.data.Status ==2){
+                            this.inputData.unknownData.idClassTitle = "主索引Id"
+                            this.inputData.unknownData.data = response.data.Data
+                            this.msgError(response.data.Info)
+                        } else if(response.data.Status ==3){
+                            this.inputData.unknownData.idClassTitle = "子索引Id"
+                            this.inputData.unknownData.data = response.data.Data
+                            this.msgError(response.data.Info)
+                        }else{
+                            this.inputData.unknownData.idClassTitle = "Id"
+                            this.msgError(response.data.Info)
+                        }
+                        this.table.remoteListLoading = false
+                    }).catch((error) => {
+                        console.log(error);
+                        this.msgError(error);
+                        this.table.remoteListLoading = false // loading end
+                    })
+                }else{
+                    this.msgError("提交信息有误!")
+                }
+            },
+            postCreateInfo(id,rulename){
+                if(!isEmpty(id)&&!isEmpty(rulename)){
+                    this.table.remoteListLoading = true //loading start
+                    axios({
+                        method: 'post',
+                        url: '{{.editbookPath}}/createdata',
+                        data: Qs.stringify({RemoteId:id,RuleName:rulename})
+                    }).then((response) => { //这里使用了ES6的语法
+                        //请求成功返回的数据
+                        if (response.data.Status >1) {
+                            this.msgSuccess(response.data.Info)
+                        }else{
+                            this.msgError(response.data.Info)
+                        }
+                        this.table.remoteListLoading = false
+                    }).catch((error) => {
+                        console.log(error);
+                        this.msgError(error);
+                        this.table.remoteListLoading = false // loading end
+                    })
+                }else{
+                    this.msgError("提交信息有误!")
+                }
+            },
+            postListToInfoId(){
+                //请求本地DataList所在规则信息
+                axios({
+                    method: 'post',
+                    url: '{{.editbookPath}}/chapterlistset',
+                    data: Qs.stringify({indexId:this.inputData.mainData.info.detail.Id})
+                }).then((response) => { //这里使用了ES6的语法
+                    //请求成功返回的数据
+                    if (response.data.Status > 0) {
+                        //window.location.href = response.data.Url;
+                        //this.indexlist = response.data.Data
+                        this.dataListBtnGroup= response.data.Data //ID所拥有规则的数据,赋值给按钮组,来显示
+                        this.mainAlertExamineInfoData(this.dataListBtnGroup,'list')
+                        //this.msgSuccess(response.data.Info)
+                        this.msgSuccess(response.data.Info)
+                    } else {
+                        this.msgError(response.data.Info);
+                    }
+
+                }).catch((error) => {
+                    console.log(error);
+                    this.msgError(error);
+                })
+            },
+            pushListToBtnGroupIndex(id){ //子索引相应规则 选定后进行的数据显示
+                this.table.localListLoading = true
+                for(let index in this.dataListBtnGroup){
+                    if(this.dataListBtnGroup[index].Id ==id){
+                        this.inputData.mainData.list.detail=this.dataListBtnGroup[index]
+                        this.inputData.mainData.list.detail.UpdateTime = new Date(this.inputData.mainData.list.detail.UpdateTime).Format("yyyy-MM-dd hh:mm:ss")
+                        this.inputData.mainData.list.detail.CreateTime = new Date(this.inputData.mainData.list.detail.CreateTime).Format("yyyy-MM-dd hh:mm:ss")
+                        this.inputData.mainData.list.showother.UsedNameString = this.ArrToStr(this.dataListBtnGroup[index].UsedName)
+                        this.inputData.mainData.list.showother.UsedAuthorString = this.ArrToStr(this.dataListBtnGroup[index].UsedAuthor)
+                        for(let k in this.dataListBtnGroup[index].ListData){
+                            this.inputData.mainData.list.detail.ListData[k].Name = this.htmlDecodeByRegExp(this.dataListBtnGroup[index].ListData[k].Name)
+                        }
+                        this.$nextTick(() => {
+                            this.$refs.localChapterListTable.bodyWrapper.scrollTop =this.$refs.localChapterListTable.$refs.bodyWrapper.scrollHeight;
+                        })
+                        if (this.btn.autoGetInfoToRemoteIdAndRuleName){
+                            this.postGetInfoToRemoteIdAndRuleName(this.inputData.mainData.list.detail.RemoteId,this.inputData.mainData.list.detail.WebSite,true) //获取目标站信息
+                        }
+                        break
+                    }
+                }
+                this.table.localListLoading = false
+
+            },
+            loaclListIndexId(index) {
+                return index;
+            },
+            remoteListIndexId(index) {
+                return index;
+            },
+            unknownListIndexId(index){
+                return index;
+            },
+
+            mainAlertExamineInfoData(data,model){
+                this.pushMainContrastAlert(false,'','','',false)
+                if (data.length == 0){
+                    if (model == 'info'){
+                        this.pushMainContrastAlert(true,'信息','info','not found主索引',false)
+                    }else if(model == 'list'){
+                        this.pushMainContrastAlert(true,'信息','info','not found子索引',false)
+                    }
+                    return
+                }
+                for(let i in data) {
+                    for(let j in data){
+                        if (i == j){
+                            continue
+                        }
+                        if (model == 'info'){
+                            if (data[i].Name == data[j].Name){
+                                this.pushMainContrastAlert(true,'警告','warning','搜索结果内有同名索引',false)
+                                if (data[i].Author == data[j].Author){
+                                    this.pushMainContrastAlert(true,'错误','error','搜索结果内有同名同作者索引',false)
+                                }
+                            }else if (data[i].Author == data[j].Author){
+                                this.pushMainContrastAlert(true,'警告','warning','搜索结果内有同作者索引',false)
+                            }
+                        }
+                        if(model == 'list'){
+                            if (data[i].WebSite==data[j].WebSite){
+                                this.pushMainContrastAlert(true,'警告','warning',data[i].WebSite+'规则有多个子索引',false)
+                                if (data[i].RemoteId == data[j].RemoteId){
+                                    this.pushMainContrastAlert(true,'错误','error',data[i].WebSite+'规则有多个RemoteId相同的子索引',false)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            pushMainContrastAlert(show,title,type,content,cover){
+                if (!isEmpty(show)){
+                    this.inputData.alert.mainContrast.show = show
+                }
+                if (!isEmpty(title)){
+                    this.inputData.alert.mainContrast.title = title
+                }
+                if (!isEmpty(type)){
+                    this.inputData.alert.mainContrast.type = type
+                }
+                if (!isEmpty(content)){
+                    if (cover){
+                        this.inputData.alert.mainContrast.content = this.inputData.alert.mainContrast.content+'***'+content
+                    }else{
+                        this.inputData.alert.mainContrast.content = content
+                    }
+                }
+            },
+            helpDrawerClose(done) {
+                this.$confirm('确认关闭？')
+                    .then(_ => {
+                        done();
+                    })
+                    .catch(_ => {});
+            },
+            msgdialog(message,title) {
+                this.$notify({
+                    title: title,
+                    message: message,
+                    type: 'warning',
+                    duration: 0
+                });
+            },
+            msgSuccess(message) {
+                // this.$message({
+                //     message: message,
+                //     type: 'success'
+                // });
+                this.$notify({
+                    title: "成功",
+                    message: message,
+                    type: 'success',
+                });
+            },
+            msgError(message) {
+                //this.$message.error(message);
+                this.$notify.error({
+                    title: '错误',
+                    message: message,
+                    duration: 0
+                });
+            },
+            /*3.用正则表达式实现html编码（转义）*/
+            htmlEncodeByRegExp(str){
+                var temp = "";
+                if(str.length == 0)return ""
+                temp = str.toString().replace(/&/g,"&amp;")
+                temp = temp.replace(/</g,"&lt;")
+                temp = temp.replace(/>/g,"&gt;")
+                temp = temp.replace(/\s/g,"&nbsp;")
+                temp = temp.replace(/\'/g,"&#39;")
+                temp = temp.replace(/\"/g,"&quot;")
+                return temp
+            },
+            /*4.用正则表达式实现html解码（反转义）*/
+            htmlDecodeByRegExp(str){
+                var temp = "";
+                if(str.length == 0) return ""
+                temp = str.toString().replace(/&amp;/g,"&")
+                temp = temp.replace(/&lt;/g,"<")
+                temp = temp.replace(/&gt;/g,">")
+                temp = temp.replace(/&nbsp;/g," ")
+                temp = temp.replace(/&#39;/g,"\'")
+                temp = temp.replace(/&quot;/g,"\"")
+                return temp
+            },
+        }
+    })
+
+
+    function emptyObj(obj){
+        for(let key in obj){
+            if (key == 'ListData'||key == 'LastChapterData'||key =='UsedName'||key=='UsedAuthor'){
+                obj[key]  = [];
+            }else{
+                obj[key]  = null;
+            }
+        }
+        return obj;
+    }
+    function isEmpty(obj){
+        if(typeof obj == "undefined" || obj == null || obj == ""){
+            return true;
+        }else{
+            return false;
+        }
+    }
+
+</script>
+</html>
+
+
+
+

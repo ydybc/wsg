@@ -1,0 +1,46 @@
+Open = 1 #是否开启
+OpenSess = "445566" #
+IpAddr = "127.0.0.1" #
+RuleDir = "rule" #规则目录
+RuleNameSet = "ziyouge,yixuanju" #可用规则
+LogConfig = "log.xml" #log配置
+HttpTimeOut = 30000 #超时时间
+MainAddr = "192.168.1.101" #真实域名 用于被反向代理docker
+MainPort = "8188" #真实端口
+SpiderRun = false #是否启用采集器
+SpiderAuto = true #是否自动启动采集器
+IpValid = false
+[Web]
+    Open = true #前台开启
+	Addr = "192.168.1.101"  #前台访问地址与后台同时打开时后台也使用此地址
+	Port = "8188"
+	Path = "/json"
+	PathSon = "/output"
+	DomainName = ""
+	Tls = false
+[Manager]
+    Open = true #后台开启
+    Addr = ""  #web.OPEN=true则使用web.addr ，=false则越过Main地址使用自己的私有地址
+    Port = "8188" #同上
+	Path = "/admin"
+	Authentication = 1 #代表验证方式
+	KeySeed = ""
+	RootName = ""
+	RootPass =  ""
+[Mongodb]
+	DbUrl = "192.168.1.111" #数据库地址
+	DbName = "gwz" #数据库
+	DbUser = ""
+	DbPass = ""
+	DbTable = "book"
+[Redis]
+	Addr = "192.168.1.111:6379"
+	Pass = ""
+	SessDb =4
+	SessExpiry = "24h"
+	BookDb = 1
+	BookExpiry = "1h"
+	Tag = "g_"
+[Redisearch]
+	Addr = "192.168.1.111:6380"
+    Index = "myindex"

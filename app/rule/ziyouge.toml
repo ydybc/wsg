@@ -1,0 +1,44 @@
+##############
+# 可用变量
+# {BookId_DividedBy1000} BookId除以1000
+# {BookId} 书籍Id
+# {ChapterId} 章节ID
+##############
+Id = "ziyouge"
+Db = "ziyouge#com"
+IsOn = true
+Model = 1
+SSL = true
+Encrypt = "utf-8"
+RootUrl = "https://www.ziyouge.com"
+IndexesUrl = ["https://www.ziyouge.com/list","https://www.ziyouge.com/list/0/2"]
+IndexesId = "<div class=\"am-list-info-right\">\\s*<a href=\"/book/(\\d*)\">"
+IdSets = "14426,14266,14519,14516,14579,14595,11413,12844,8946,14786,14447,15017,14656,14883,14529,14790,15014,15005,14724,14790,14780,15016,14548,14798,14581,14926,14797,14796,14929,14930,14656,14575,14807,14793,14804,11885,13840,14135,10588,9915"
+IdLoopSleep = 1
+BookInfoUrl = "https://www.ziyouge.com/book/{BookId}"
+BookInfoSleep = 1
+Name = "<h2>(.+?)</h2>"
+ReName =  "不种田{替换}就爱种田{分割}！{替换}#############"
+Author =   "<span>作者：</span><span>(.+?)</span>"
+ReAuthor = ""
+Intro  =   "(?ms)<span class=\"am-book-info-intro\">(.+?)</span>"
+ReIntro =  ""
+Img   =  "(?m)<img src=\"(.+?)\" class=\"am-img-thumbnail am-radius\""
+ReImg  =   ""
+DefaultImg = ""
+Class = "(?m)<span>所属分类：</span><span><a href=\"/list/\\d*\">(.+?)</a></span>"
+ReClass = ""
+BookChapterListUrl = "https://www.ziyouge.com/book/{BookId}"
+BookChapterListSleep = 1
+BookChapterListBlock =  "(?ms)<h3 class=\"am-panel-title am-text-center\">章节目录</h3>(.+?)</ul>"
+ReBookChapterListBlock = ""
+BookChapterId  =   "(?m)<li class=\"am-u-lg-4\"><a href=\"/read/\\d+?/(.+?)\">.+?</a></li>"
+ReBookChapterId  = ""
+BookChapterName  =   "(?m)<li class=\"am-u-lg-4\"><a href=\"/read/\\d+?/.+?\">(.+?)</a></li>"
+ReBookChapterName  = ""
+ContrastLastChapter = 5
+BookChapterUrl = "https://m.ziyouge.com/read/{BookId}/{ChapterId}"
+BookChapterSleep = 1
+BookChapterContent = "(?sm)tableScrollable: true, pureview: true }\">(.+?)</article>"
+ReBookChapterContent = ""
+FrontBookChapterContent = "/^data-am-paragraph=\"{ tableScrollable: true, pureview: true }\">((.|\\s)+?)<\\/article>$/gm"

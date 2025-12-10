@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<!-- import CSS -->
+		<link rel="stylesheet" href="https://cdn.bootcss.com/element-ui/2.11.1/theme-chalk/index.css">
+	</head>
+	<body>
+
+		<div id="app">
+			<el-container>
+				<el-header></el-header>
+				<el-main style="
+    align-items: center;
+    justify-content:center;
+    display: flex;
+    display: -webkit-flex;
+">
+					<el-form :model="ruleForm" status-icon :rules="rules" ref="ruleForm" label-width="100px" class="demo-ruleForm">
+						<el-form-item label="密码" prop="pass">
+							<el-input type="password" v-model="ruleForm.pass" autocomplete="off"></el-input>
+						</el-form-item>
+						<el-form-item label="Key" prop="key">
+							<el-input v-model.number="ruleForm.key"></el-input>
+						</el-form-item>
+						<el-form-item>
+							<el-image :src="captchaimgsrc" fit="fill" style="overflow: visible;"></el-image>
+							<el-button @click="reloadCaptchaImgSrc">刷新验证码</el-button>
+						</el-form-item>
+						<el-form-item label="验证码" prop="code">
+							<el-input type="text" v-model="ruleForm.code"></el-input>
+						</el-form-item>
+						<el-form-item>
+							<el-button type="primary" @click="submitForm('ruleForm')">提交</el-button>
+							<el-button @click="resetForm('ruleForm')">重置</el-button>
+						</el-form-item>
+					</el-form>
+				</el-main>
+				<el-footer>
+				</el-footer>
+			</el-container>
+
+		</div>
+	</body>
+	<!-- import Vue before Element -->
+	<script src="https://cdn.bootcss.com/vue/2.6.10/vue.min.js"></script>
+	<!-- import JavaScript -->
+
+	<script src="https://cdn.bootcss.com/element-ui/2.12.0/index.js"></script>
+	<script src="https://cdn.bootcss.com/axios/0.19.0-beta.1/axios.min.js"></script>
+	<script src="https://cdn.bootcss.com/qs/6.8.0/qs.min.js"></script>
+	<script>
+		new Vue({
+			el: '#app',
+			delimiters: ['${', '}'],
+			data() {
+				var checKey = (rule, value, callback) => {
+					if (!value) {
+						return callback(new Error('key不能为空'));
+					}
+					setTimeout(() => {
+						if (!Number.isInteger(value)) {
+							callback(new Error('请输入数字值'));
+						} else {
+							if (value.toString().length!=6) {
+								callback(new Error('请正确输入key'));
+							} else {
+								callback();
+							}
+						}
+					}, 1000);
+				};
+				var validatePass = (rule, value, callback) => {
+					if (value === '') {
+						callback(new Error('请输入密码'));
+					} else {
+						callback();
+					}
+				};
+				var validateCode = (rule, value, callback) => {
+					if (!value) {
+						return callback(new Error('请输入验证码'));
+					} else {
+
+						callback();
+					}
+				};
+				return {
+					captchaimgsrc: '/captcha/{{.CaptchaId.CaptchaId}}.png',
+					defaultImgSrc: '/captcha/{{.CaptchaId.CaptchaId}}.png',
+					ruleForm: {
+						pass: '',
+						key: '',
+						vid: '{{.CaptchaId.CaptchaId}}',
+						code: '',
+					},
+					rules: {
+						pass: [{
+							validator: validatePass,
+							trigger: 'blur'
+						}],
+						key: [{
+							validator: checKey,
+							trigger: 'blur'
+						}],
+						code: [{
+							validator: validateCode,
+							trigger: 'blur'
+						}]
+					}
+				};
+			},
+			methods: {
+				reloadCaptchaImgSrc() {
+					this.captchaimgsrc = this.captchaimgsrc.split('?')[0] + "?reload=" + new Date().getTime()
+					//this.captchaimgsrc = this.captchaimgsrc+"?reload="+new Date().getTime()
+				},
+				submitForm(formName) {
+					let self = this
+					this.$refs[formName].validate((valid) => {
+						if (valid) {
+							axios({
+								method: 'post',
+								url: 'login',
+								data: Qs.stringify(this.ruleForm)
+
+							}).then((response) => { //这里使用了ES6的语法
+								//请求成功返回的数据
+								if (response.data.Status > 0) {
+									//this.$router.push(response.data.Url);
+									localStorage.setItem("token",response.data.Data.token);
+									window.location.href = response.data.Data.url;
+								} else {
+									this.messageBoxA(response.data.Info,"错误");
+								}
+
+							}).catch((error) => {
+								console.log(error);
+								this.messageBoxA(error,"error");
+							})
+
+						} else {
+							console.log('error submit!!');
+							return false;
+						}
+					});
+				},
+				resetForm(formName) {
+					this.$refs[formName].resetFields();
+				},
+			  messageBoxA(info,title) {
+				this.$alert(info,title, {
+				  confirmButtonText: '确定',
+				  callback: action => {
+					// this.$message({
+					//    type: 'info',
+					//    message: `action: ${ action }`
+					// });
+				  }
+				});
+			  }
+
+			},
+
+		})
+		// var Ctor = Vue.extend(Main)
+		// new Ctor().$mount('#app')
+	</script>
+<!-- 	<script>
+		function messageBoxA(info,title) {
+			this.$alert(info, title, {
+				confirmButtonText: '确定',
+				callback: action => {}
+			});
+		}
+	</script> -->
+
+
+
+
+
+
+
+
+
+
+
+</html>
